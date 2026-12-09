@@ -49,6 +49,26 @@
 .city-menu-heading > span { color: var(--brand-accent-soft); font: 800 .66rem 'Outfit', sans-serif; letter-spacing: .16em; }
 .city-menu-heading h1 { margin: 0; font: 900 clamp(2rem, 5vw, 4.2rem)/.9 'Outfit', sans-serif; letter-spacing: -.055em; text-transform: uppercase; }
 
+/* Banner del recap 2026: arriba de las secciones, en violeta para que se note */
+.city-recap-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: linear-gradient(100deg, #8b7cf6, #6557d8);
+  color: #0e0d1a !important;
+  box-shadow: 6px 6px 0 rgba(184, 175, 254, .3);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.city-recap-banner:hover, .city-recap-banner:focus-visible { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 rgba(184, 175, 254, .4); }
+.city-recap-icon { width: 46px; height: 46px; display: grid; place-items: center; background: #0e0d1a; color: #b8affe; }
+.city-recap-copy { display: grid; gap: 3px; min-width: 0; }
+.city-recap-copy em { font: 800 .6rem 'Outfit', sans-serif; font-style: normal; letter-spacing: .16em; opacity: .75; }
+.city-recap-copy strong { font: 900 clamp(1.2rem, 2.4vw, 1.9rem)/.95 'Outfit', sans-serif; letter-spacing: -.035em; text-transform: uppercase; }
+.city-recap-copy > span { font-size: .86rem; line-height: 1.35; }
+.city-recap-cta { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; background: #0e0d1a; color: #f7f6ff; font: 800 .66rem 'Outfit', sans-serif; letter-spacing: .12em; white-space: nowrap; }
+
 /* 12 columnas: dos tarjetas grandes arriba y cuatro chicas abajo */
 .city-menu-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
 
@@ -91,6 +111,11 @@
 }
 
 @media (max-width: 600px) {
+  .city-recap-banner { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; box-shadow: 4px 4px 0 rgba(184, 175, 254, .3); }
+  .city-recap-icon { width: 40px; height: 40px; }
+  .city-recap-copy strong { font-size: 1.15rem; }
+  .city-recap-copy > span { font-size: .76rem; }
+  .city-recap-cta { display: none; }
   .city-menu { width: calc(100% - 24px); gap: 14px; padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); }
   .city-menu-heading { gap: 4px; }
   .city-menu-heading h1 { font-size: clamp(1.6rem, 7.6vw, 2.1rem); }
@@ -109,6 +134,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .city-recap-banner { transition: none; }
+  .city-recap-banner:hover, .city-recap-banner:focus-visible { transform: none; }
   .city-menu-item { transition: none; }
   .city-menu-item:hover,
   .city-menu-item:focus-visible { transform: none; }

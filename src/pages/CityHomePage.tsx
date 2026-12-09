@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, Compass, Dices, Lock, Radio, Route, Store, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Compass, Dices, Film, Lock, Radio, Route, Store, type LucideIcon } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AsciiDiscoveryBackground } from '../components/AsciiDiscoveryBackground';
 import { CityNav } from '../components/CityNav';
@@ -50,6 +50,17 @@ export default function CityHomePage() {
           <span>/ GUADALAJARA</span>
           <h1>¿Qué quieres descubrir hoy?</h1>
         </header>
+
+        {/* Temporada de recaps: el video se arma en el navegador, sin cuenta */}
+        <Link to="/recap" className="city-recap-banner">
+          <span className="city-recap-icon"><Film size={22} strokeWidth={2} aria-hidden="true" /></span>
+          <span className="city-recap-copy">
+            <em>NUEVO · RECAP 2026</em>
+            <strong>Tu 2026 en fotos</strong>
+            <span>Haz el video del trend “my 2026 in pictures”. Tus fotos no salen de tu teléfono.</span>
+          </span>
+          <span className="city-recap-cta">HACER EL MÍO <ArrowUpRight size={18} aria-hidden="true" /></span>
+        </Link>
 
         <nav className="city-menu-grid" aria-label="Secciones de Bruuk">
           {sections.map(({ to, title, copy, icon: Icon, meta, free, open }) => {

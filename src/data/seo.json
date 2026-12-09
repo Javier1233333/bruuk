@@ -151,6 +151,14 @@
       "imageAlt": "Momentos de Bruuk",
       "type": "website",
       "noindex": true
+    },
+    "/recap": {
+      "title": "Tu 2026 en fotos · Recap gratis | Bruuk",
+      "description": "Haz el video del trend \"my 2026 in pictures\" con tus fotos del año. Se arma en tu teléfono: tus fotos no se suben a ningún lado.",
+      "image": "/og-bruuk.jpg",
+      "imageAlt": "Recap 2026 de Bruuk",
+      "type": "website",
+      "lastmod": "2026-12-09"
     }
   }
 }

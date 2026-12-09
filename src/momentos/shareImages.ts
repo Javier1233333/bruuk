@@ -1,7 +1,4 @@
-import { createElement } from 'react';
-import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
-import { BruukLogo } from '../components/BruukLogo';
+import { cargarImagen, compartirArchivo, logoComoImagen } from '../lib/shareFile';
 import type { Momento } from './db';
 import { diaDelMes, mesCorto } from './fecha';
 import { tonoDe, trazarCirculo } from './orbita';
@@ -19,23 +16,8 @@ const VIOLETA_PROFUNDO = '#6557d8';
 const LAVANDA = '#b8affe';
 const SITIO = 'bruuk.app';
 
-const cargarImagen = (src: string) =>
-  new Promise<HTMLImageElement | null>((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = src;
-  });
-
 // El logo es un SVG blanco: aquí va en tinta sobre papel.
-async function logoEnTinta(ancho: number) {
-  const container = document.createElement('div');
-  const root = createRoot(container);
-  flushSync(() => root.render(createElement(BruukLogo, { width: ancho, height: ancho * (120 / 375) })));
-  const svg = container.innerHTML.replaceAll('#ffffff', TINTA);
-  root.unmount();
-  return cargarImagen(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
-}
+const logoEnTinta = (ancho: number) => logoComoImagen(ancho, TINTA);
 
 async function fotoComoImagen(foto: Blob | null) {
   if (!foto) return null;
@@ -244,19 +226,6 @@ export async function dibujarBurbujas(momentos: Momento[], anio: string | null) 
 }
 
 // Comparte la imagen con la hoja del sistema (Instagram, WhatsApp…); si no se puede, la descarga.
-export async function compartirImagen(imagen: Blob, nombre: string, texto: string) {
-  const file = new File([imagen], nombre, { type: 'image/jpeg' });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: `${texto} · ${SITIO}` });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      throw error;
-    }
-    return;
-  }
-  const url = URL.createObjectURL(imagen);
-  const link = Object.assign(document.createElement('a'), { href: url, download: nombre });
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+export function compartirImagen(imagen: Blob, nombre: string, texto: string) {
+  return compartirArchivo(new Blob([imagen], { type: 'image/jpeg' }), nombre, `${texto} · ${SITIO}`);
 }
