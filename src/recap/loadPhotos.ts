@@ -3,7 +3,7 @@ import { ALTO, ANCHO } from './renderer';
 // Abre las fotos elegidas sólo en memoria (ImageBitmap): nada se sube ni se guarda.
 export const MAX_FOTOS = 30;
 export const MIN_FOTOS = 4;
-const MINI = 200;
+const MINI = 240;
 
 export type FotoRecap = {
   id: string;

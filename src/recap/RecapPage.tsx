@@ -1,10 +1,13 @@
-import { ArrowLeft, ArrowRight, Download, ImagePlus, Lock, Pause, Play, Plus, Share2, Shuffle, X } from 'lucide-react';
+import { ArrowLeft, Download, Lock, Pause, Play, Plus, Share2, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { CityNav } from '../components/CityNav';
+import { Link } from 'react-router-dom';
+import { BruukLogo } from '../components/BruukLogo';
 import { compartirArchivo, descargarArchivo, logoComoImagen } from '../lib/shareFile';
 import { cargarFotos, liberarFoto, MAX_FOTOS, MIN_FOTOS, type FotoRecap } from './loadPhotos';
 import { ALTO, ANCHO, duracionRecap, FPS, prepararFuentes, RecapRenderer } from './renderer';
 import type { ResultadoVideo } from './exportVideo';
+import { RecapRoad } from './RecapRoad';
+import '../momentos/Momentos.css';
 import './Recap.css';
 
 // Recap "my 2026 · in pictures": eliges fotos, Bruuk arma el video del trend y lo guardas.
@@ -169,35 +172,40 @@ export default function RecapPage() {
 
   const nombreArchivo = (video: ResultadoVideo) => `bruuk-recap-2026.${video.extension}`;
 
+  const ocupado = estado.fase !== 'editando';
+
   return (
-    <div className="recap-page">
-      <CityNav />
-      <main className="recap-main">
+    <div
+      className={`momentos-page recap-page ${arrastrando ? 'is-over' : ''}`}
+      onDragOver={(event) => { event.preventDefault(); if (!ocupado) setArrastrando(true); }}
+      onDragLeave={(event) => { if (event.currentTarget === event.target) setArrastrando(false); }}
+      onDrop={(event) => (ocupado ? event.preventDefault() : alSoltar(event))}
+    >
+      <header className="momentos-nav">
+        <Link to="/" aria-label="Ir al inicio"><BruukLogo width={88} /></Link>
+        <div className="momentos-nav-actions">
+          <span className="momentos-nav-title">/ RECAP 2026</span>
+          <Link className="momentos-back" to="/guadalajara"><ArrowLeft size={16} aria-hidden="true" /> REGRESAR</Link>
+        </div>
+      </header>
+
+      <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={alElegir} />
+
+      <main className={`recap-main ${fotos.length ? 'has-fotos' : ''}`}>
         <header className="recap-heading">
-          <span>/ RECAP 2026</span>
           <h1>Tu 2026 en fotos</h1>
           <p>Elige tus fotos del año y BRUUK arma el video del trend <em>“my 2026 in pictures”</em>, listo para Reels y TikTok.</p>
           <p className="recap-privacy"><Lock size={14} strokeWidth={2.4} aria-hidden="true" /> Todo pasa en tu teléfono: tus fotos no se suben ni se guardan en ningún lado.</p>
         </header>
 
-        <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={alElegir} />
-
         {!fotos.length ? (
-          <button
-            type="button"
-            className={`recap-drop ${arrastrando ? 'is-over' : ''}`}
-            onClick={() => inputRef.current?.click()}
-            onDragOver={(event) => { event.preventDefault(); setArrastrando(true); }}
-            onDragLeave={() => setArrastrando(false)}
-            onDrop={alSoltar}
-            disabled={cargando}
-          >
-            <ImagePlus size={34} strokeWidth={1.8} aria-hidden="true" />
-            <strong>{cargando ? 'ABRIENDO FOTOS…' : 'ELEGIR FOTOS'}</strong>
-            <span>Entre {MIN_FOTOS} y {MAX_FOTOS} fotos · se recortan en horizontal 4:3</span>
+          <button type="button" className="momentos-empty recap-empty" onClick={() => inputRef.current?.click()} disabled={cargando}>
+            <i><Plus size={30} strokeWidth={2} aria-hidden="true" /></i>
+            <strong>{cargando ? 'ABRIENDO FOTOS…' : 'ELIGE TUS FOTOS DEL AÑO'}</strong>
+            <span>Entre {MIN_FOTOS} y {MAX_FOTOS} · se recortan en horizontal 4:3</span>
           </button>
         ) : (
-          <div className="recap-editor">
+          <>
             <section className="recap-stage" aria-label="Vista previa">
               <div className="recap-preview">
                 <canvas ref={canvasRef} width={ANCHO} height={ALTO} />
@@ -212,6 +220,7 @@ export default function RecapPage() {
                   </div>
                 )}
               </div>
+
               {estado.fase === 'listo' ? (
                 <div className="recap-done">
                   <button
@@ -219,7 +228,7 @@ export default function RecapPage() {
                     className="recap-primary"
                     onClick={() => void compartirArchivo(estado.video.blob, nombreArchivo(estado.video), 'Mi 2026 en fotos · hecho en bruuk.space/recap').catch(() => descargarArchivo(estado.video.blob, nombreArchivo(estado.video)))}
                   >
-                    <Share2 size={18} aria-hidden="true" /> GUARDAR / COMPARTIR
+                    <Share2 size={16} aria-hidden="true" /> GUARDAR / COMPARTIR
                   </button>
                   <button type="button" className="recap-secondary" onClick={() => descargarArchivo(estado.video.blob, nombreArchivo(estado.video))}>
                     <Download size={16} aria-hidden="true" /> DESCARGAR
@@ -229,66 +238,25 @@ export default function RecapPage() {
                 </div>
               ) : (
                 <div className="recap-stage-bar">
-                  <button type="button" className="recap-chip" onClick={() => setReproduciendo((r) => !r)} disabled={estado.fase !== 'editando'}>
-                    {reproduciendo ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+                  <button type="button" className="recap-chip" onClick={() => setReproduciendo((r) => !r)} disabled={ocupado}>
+                    {reproduciendo ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
                     {reproduciendo ? 'PAUSA' : 'VER'}
                   </button>
                   <span>{fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'} · {duracion.toFixed(0)} s</span>
-                  <button type="button" className="recap-primary" onClick={() => void generar()} disabled={!hayVideo || estado.fase !== 'editando'}>
-                    {hayVideo ? 'GENERAR VIDEO' : `AGREGA ${MIN_FOTOS - fotos.length} MÁS`}
-                  </button>
                 </div>
               )}
-            </section>
 
-            {estado.fase === 'editando' && (
-              <aside className="recap-controls">
-                <div className="recap-block">
-                  <div className="recap-block-head">
-                    <span>/ ORDEN</span>
-                    <button type="button" className="recap-chip" onClick={() => { setFotos(mezclar); setSemilla((s) => s + 1); }}>
-                      <Shuffle size={14} aria-hidden="true" /> MEZCLAR
-                    </button>
+              {estado.fase === 'editando' && (
+                <div className="recap-ajustes">
+                  <div className="recap-card">
+                    <span className="recap-kicker">/ TEXTO</span>
+                    <div className="recap-texts">
+                      <label>Izquierda<input value={textoIzq} maxLength={24} onChange={(e) => setTextoIzq(e.target.value)} /></label>
+                      <label>Derecha<input value={textoDer} maxLength={24} onChange={(e) => setTextoDer(e.target.value)} /></label>
+                    </div>
                   </div>
-                  <ol
-                    className={`recap-strip ${arrastrando ? 'is-over' : ''}`}
-                    onDragOver={(event) => { event.preventDefault(); setArrastrando(true); }}
-                    onDragLeave={() => setArrastrando(false)}
-                    onDrop={alSoltar}
-                  >
-                    {fotos.map((foto, index) => (
-                      <li key={foto.id}>
-                        <img src={foto.mini} alt={`Foto ${index + 1}`} />
-                        <b>{String(index + 1).padStart(2, '0')}</b>
-                        <div className="recap-thumb-actions">
-                          <button type="button" onClick={() => mover(index, -1)} disabled={index === 0} aria-label="Mover antes"><ArrowLeft size={14} /></button>
-                          <button type="button" onClick={() => quitar(foto)} aria-label="Quitar foto"><X size={14} /></button>
-                          <button type="button" onClick={() => mover(index, 1)} disabled={index === fotos.length - 1} aria-label="Mover después"><ArrowRight size={14} /></button>
-                        </div>
-                      </li>
-                    ))}
-                    {fotos.length < MAX_FOTOS && (
-                      <li>
-                        <button type="button" className="recap-add" onClick={() => inputRef.current?.click()} disabled={cargando}>
-                          <Plus size={22} aria-hidden="true" />
-                          <span>{cargando ? 'ABRIENDO…' : 'AGREGAR'}</span>
-                        </button>
-                      </li>
-                    )}
-                  </ol>
-                </div>
-
-                <div className="recap-block">
-                  <span>/ TEXTO</span>
-                  <div className="recap-texts">
-                    <label>Izquierda<input value={textoIzq} maxLength={24} onChange={(e) => setTextoIzq(e.target.value)} /></label>
-                    <label>Derecha<input value={textoDer} maxLength={24} onChange={(e) => setTextoDer(e.target.value)} /></label>
-                  </div>
-                </div>
-
-                <div className="recap-block recap-row">
-                  <div>
-                    <span>/ VELOCIDAD</span>
+                  <div className="recap-card">
+                    <span className="recap-kicker">/ VELOCIDAD</span>
                     <div className="recap-segmented" role="radiogroup" aria-label="Velocidad">
                       {VELOCIDADES.map(({ valor, etiqueta }) => (
                         <button key={valor} type="button" role="radio" aria-checked={segundos === valor} className={segundos === valor ? 'is-on' : ''} onClick={() => setSegundos(valor)}>
@@ -296,20 +264,45 @@ export default function RecapPage() {
                         </button>
                       ))}
                     </div>
+                    <div className="recap-card-row">
+                      <label className="recap-toggle">
+                        <input type="checkbox" checked={grano} onChange={(e) => setGrano(e.target.checked)} />
+                        <i aria-hidden="true" />
+                        GRANO DE PELÍCULA
+                      </label>
+                      <button type="button" className="recap-chip" onClick={() => { setFotos(mezclar); setSemilla((s) => s + 1); }}>
+                        <Shuffle size={14} aria-hidden="true" /> MEZCLAR
+                      </button>
+                    </div>
                   </div>
-                  <label className="recap-toggle">
-                    <input type="checkbox" checked={grano} onChange={(e) => setGrano(e.target.checked)} />
-                    <i aria-hidden="true" />
-                    GRANO DE PELÍCULA
-                  </label>
                 </div>
-              </aside>
-            )}
-          </div>
+              )}
+            </section>
+
+            <section className="recap-camino" aria-label="Orden de las fotos">
+              <span className="recap-kicker">/ TU CAMINO · ASÍ VA EL VIDEO</span>
+              <RecapRoad
+                fotos={fotos}
+                puedeAgregar={fotos.length < MAX_FOTOS && !ocupado}
+                cargando={cargando}
+                onAgregar={() => inputRef.current?.click()}
+                onMover={mover}
+                onQuitar={quitar}
+              />
+            </section>
+          </>
         )}
 
         {aviso && <p className="recap-aviso" role="alert">{aviso}</p>}
       </main>
+
+      {fotos.length > 0 && estado.fase === 'editando' && (
+        <div className="recap-generar">
+          <button type="button" className="recap-primary" onClick={() => void generar()} disabled={!hayVideo}>
+            {hayVideo ? 'GENERAR VIDEO' : `AGREGA ${MIN_FOTOS - fotos.length} ${MIN_FOTOS - fotos.length === 1 ? 'FOTO' : 'FOTOS'} MÁS`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

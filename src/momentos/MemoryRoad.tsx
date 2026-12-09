@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { Momento } from './db';
 import { claveMes, nombreMes } from './fecha';
+import { trazo, type Punto } from './camino';
 import { MemoryNode } from './MemoryNode';
 import { desvioDe, flotacionDe, tamanoDe } from './orbita';
 
@@ -9,20 +10,9 @@ const POR_TANDA = 24;
 const MARGEN = 16;
 const CABEZA = 64;
 
-type Punto = { x: number; y: number };
 type Pieza =
   | { tipo: 'mes'; clave: string; y: number }
   | { tipo: 'nodo'; momento: Momento; x: number; y: number; tamano: number; lado: 'izq' | 'der' };
-
-// Curva suave entre los puntos: cada tramo baja en vertical y gira hacia el siguiente, como un camino.
-function trazo(puntos: Punto[]) {
-  return puntos.reduce((d, p, i) => {
-    if (i === 0) return `M ${p.x} ${p.y}`;
-    const prev = puntos[i - 1];
-    const medio = (p.y - prev.y) / 2;
-    return `${d} C ${prev.x} ${prev.y + medio}, ${p.x} ${p.y - medio}, ${p.x} ${p.y}`;
-  }, '');
-}
 
 type Props = {
   momentos: Momento[];
