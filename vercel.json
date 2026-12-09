@@ -68,6 +68,10 @@
       "destination": "/momentos/index.html"
     },
     {
+      "source": "/recap",
+      "destination": "/recap/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

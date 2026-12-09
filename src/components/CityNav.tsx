@@ -1,4 +1,4 @@
-import { CalendarDays, LogOut } from 'lucide-react';
+import { CalendarDays, Film, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BruukLogo } from './BruukLogo';
@@ -64,7 +64,13 @@ export function CityNav({ active, trailing }: { active?: CitySection; trailing?:
             />
           </div>
       </div>}
-      <div className="city-nav-trailing">{trailing}</div>
+      <div className="city-nav-trailing">
+        {trailing ?? (
+          <Link className="city-nav-change city-nav-recap" to="/recap" aria-label="Recap 2026: tu año en fotos">
+            <Film size={16} strokeWidth={2.2} aria-hidden="true" /> <span>RECAP 2026</span>
+          </Link>
+        )}
+      </div>
     </header>
   );
 }

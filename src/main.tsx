@@ -38,6 +38,7 @@ const PlanBuilderPage = lazy(() => import('./pages/PlanBuilderPage'))
 const RoutesPage = lazy(() => import('./pages/RoutesPage'))
 const EventsPage = lazy(() => import('./pages/EventsPage'))
 const MemoryMicrosite = lazy(() => import('./momentos/MemoryMicrosite'))
+const RecapPage = lazy(() => import('./recap/RecapPage'))
 // Expande Bruuk queda fuera del bundle hasta configurar sus keys.
 const MuseumRoutePage = lazy(() =>
   import('./pages/MuseumRoutePage').then((module) => ({ default: module.MuseumRoutePage })),
@@ -96,6 +97,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/planes/:slug" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/para-lugares" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/admin/eventos" element={<Navigate to="/guadalajara" replace />} />
+          {/* Pública: el video se arma en el navegador, las fotos no salen del teléfono */}
+          <Route path="/recap" element={<RecapPage />} />
           <Route path="/:city/spots" element={<OceanLanding />} />
           <Route path="/:city/rack" element={<RackPlaces />} />
           {/* Pública: los planes compartidos por WhatsApp abren sin pedir cuenta */}

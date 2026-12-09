@@ -138,6 +138,8 @@
 }
 
 .city-nav-change:hover { border-color: var(--nav-accent); background: #211b3d; }
+.city-nav-recap { border-color: var(--nav-accent); color: #fff; }
+.city-nav-recap svg { color: #b8affe; }
 .city-nav-trailing { justify-self: end; display: flex; align-items: center; }
 /* Inicio no tiene categoría al centro: lo de la derecha se queda a la derecha */
 .city-nav.is-home-nav .city-nav-trailing { grid-column: -2; }
@@ -215,3 +217,13 @@
 /* Modo app: Eventos + cerrar sesión */
 .city-nav-app-actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
 .city-nav-signout { cursor: pointer; font: inherit; padding-inline: 12px; }
+
+/* En Inicio el recap se queda también en móvil: botón de ícono en la línea del logo.
+   En las categorías no cabe junto al selector, y ahí ya lo anuncia el banner de Inicio. */
+@media (max-width: 760px) {
+  .city-nav.is-home-nav { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; }
+  .city-nav.is-home-nav .city-nav-trailing { display: flex; grid-column: 3; grid-row: 1; }
+  .city-nav.is-home-nav .city-nav-trailing:empty { display: none; }
+  .city-nav-recap { width: 40px; padding: 0; }
+  .city-nav-recap span { display: none; }
+}
