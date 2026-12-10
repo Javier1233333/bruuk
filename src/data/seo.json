@@ -145,10 +145,11 @@
       "noindex": true
     },
     "/momentos": {
-      "title": "Momentos | Bruuk",
-      "description": "Guarda lo que pasó afuera: fotos e historias que se quedan sólo en tu teléfono.",
+      "title": "Tu 2026 en fotos · Momentos | Bruuk",
+      "description": "Haz el video del trend \"my 2026 in pictures\" con tus fotos del año. Se arma en tu teléfono: tus fotos no se suben a ningún lado.",
       "image": "/og-bruuk.jpg",
-      "imageAlt": "Momentos de Bruuk",
+      "imageAlt": "Recap 2026 de Bruuk",
+      "canonical": "/recap",
       "type": "website",
       "noindex": true
     },

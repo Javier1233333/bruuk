@@ -6,6 +6,7 @@ type SeoEntry = typeof seoConfig.default & {
   section?: string;
   author?: string;
   noindex?: boolean;
+  canonical?: string;
 };
 
 const routeEntries = seoConfig.routes as Record<string, SeoEntry>;
@@ -56,7 +57,7 @@ export function RouteSeo() {
   useEffect(() => {
     const normalizedPath = pathname !== '/' ? pathname.replace(/\/$/, '') : '/';
     const entry = routeEntries[normalizedPath] ?? seoConfig.default;
-    const canonical = absoluteUrl(normalizedPath);
+    const canonical = absoluteUrl(entry.canonical ?? normalizedPath);
     const image = absoluteUrl(entry.image);
     const robots = entry.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
 

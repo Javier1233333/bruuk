@@ -37,7 +37,6 @@ const SunsetPage = lazy(() => import('./pages/SunsetPage'))
 const PlanBuilderPage = lazy(() => import('./pages/PlanBuilderPage'))
 const RoutesPage = lazy(() => import('./pages/RoutesPage'))
 const EventsPage = lazy(() => import('./pages/EventsPage'))
-const MemoryMicrosite = lazy(() => import('./momentos/MemoryMicrosite'))
 const RecapPage = lazy(() => import('./recap/RecapPage'))
 // Expande Bruuk queda fuera del bundle hasta configurar sus keys.
 const MuseumRoutePage = lazy(() =>
@@ -97,8 +96,10 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/planes/:slug" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/para-lugares" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/admin/eventos" element={<Navigate to="/guadalajara" replace />} />
-          {/* Pública: el video se arma en el navegador, las fotos no salen del teléfono */}
+          {/* Pública: el video se arma en el navegador, las fotos no salen del teléfono.
+              Por ahora Momentos es el recap; el camino de recuerdos (src/momentos) queda sin ruta. */}
           <Route path="/recap" element={<RecapPage />} />
+          <Route path="/momentos" element={<RecapPage />} />
           <Route path="/:city/spots" element={<OceanLanding />} />
           <Route path="/:city/rack" element={<RackPlaces />} />
           {/* Pública: los planes compartidos por WhatsApp abren sin pedir cuenta */}
@@ -108,8 +109,6 @@ createRoot(document.getElementById('root')!).render(
           {/* Solo Spots y Rack son libres en la web; lo demás pide iniciar sesión */}
           <Route element={<RequireLogin />}>
             <Route path="/sube-un-spot" element={<SubmitSpotPage />} />
-            {/* Momentos se guarda sólo en el teléfono (IndexedDB), sin servidor */}
-            <Route path="/momentos" element={<MemoryMicrosite />} />
             <Route path="/radar/museo-cabanas-cafe-redescubrimiento" element={<RadarCabanasPage />} />
             <Route path="/radar/maz-desayuno-cafe-zapopan" element={<RadarMazRoutePage />} />
             <Route path="/guadalajara/ruta-museos" element={<MuseumRoutePage />} />

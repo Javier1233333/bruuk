@@ -1,8 +1,10 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Download, Lock, Pause, Play, Plus, Share2, Shuffle, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Download, Lock, Pause, Play, Plus, Send, Share2, Shuffle, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { BruukLogo } from '../components/BruukLogo';
-import { compartirArchivo, descargarArchivo, logoComoImagen } from '../lib/shareFile';
+import { IS_APP_MODE } from '../lib/appMode';
+import { compartirLink, compartirSoloArchivo, descargarArchivo, logoComoImagen, puedeCompartirArchivo } from '../lib/shareFile';
+import { CuentaRegresiva } from './CuentaRegresiva';
 import { cargarFotos, liberarFoto, MAX_FOTOS, MIN_FOTOS, type FotoRecap } from './loadPhotos';
 import { ALTO, ANCHO, duracionRecap, FPS, prepararFuentes, RecapRenderer } from './renderer';
 import type { ResultadoVideo } from './exportVideo';
@@ -12,17 +14,12 @@ import './Recap.css';
 // Recap "my 2026 · in pictures": eliges fotos, Bruuk arma el video del trend y lo guardas.
 // Todo pasa en el navegador: las fotos no se suben ni se guardan en ningún servidor.
 
-// Pasos (saltos) que dura cada foto; un paso son ~0.17 s, como en el trend.
-const VELOCIDADES = [
-  { valor: 7, etiqueta: 'RÁPIDO' },
-  { valor: 8, etiqueta: 'NORMAL' },
-  { valor: 10, etiqueta: 'LENTO' },
-] as const;
-
 type Estado =
   | { fase: 'editando' }
   | { fase: 'generando'; avance: number }
-  | { fase: 'listo'; video: ResultadoVideo; url: string };
+  | { fase: 'listo'; video: ResultadoVideo; url: string; archivo: File; compartible: boolean };
+
+const nombreArchivo = (video: ResultadoVideo) => `bruuk-recap-2026.${video.extension}`;
 
 const mezclar = <T,>(lista: T[]) => {
   const copia = [...lista];
@@ -39,8 +36,6 @@ export default function RecapPage() {
   const [aviso, setAviso] = useState('');
   const [textoIzq, setTextoIzq] = useState('my 2026');
   const [textoDer, setTextoDer] = useState('in pictures');
-  const [pasos, setPasos] = useState<number>(8);
-  const [grano, setGrano] = useState(true);
   const [semilla, setSemilla] = useState(2026);
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
   const [fuentesListas, setFuentesListas] = useState(false);
@@ -50,6 +45,7 @@ export default function RecapPage() {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
   const fotosRef = useRef(fotos);
   const cancelarRef = useRef<AbortController | null>(null);
 
@@ -69,11 +65,11 @@ export default function RecapPage() {
   }, []);
 
   const opciones = useMemo(
-    () => ({ pasosPorFoto: pasos, textoIzq, textoDer, grano, semilla, logo }),
-    [pasos, textoIzq, textoDer, grano, semilla, logo],
+    () => ({ textoIzq, textoDer, semilla, logo }),
+    [textoIzq, textoDer, semilla, logo],
   );
   const hayVideo = fotos.length >= MIN_FOTOS;
-  const duracion = duracionRecap(fotos.length, pasos);
+  const duracion = duracionRecap(fotos.length);
 
   // Vista previa en vivo: el mismo motor que exporta, reproducido en bucle.
   useEffect(() => {
@@ -154,7 +150,11 @@ export default function RecapPage() {
         (avance) => setEstado({ fase: 'generando', avance }),
         controlador.signal,
       );
-      setEstado({ fase: 'listo', video, url: URL.createObjectURL(video.blob) });
+      // El archivo se arma aquí, no al tocar: así el teléfono abre la hoja de compartir sin esperar.
+      const archivo = new File([video.blob], nombreArchivo(video), { type: video.blob.type });
+      setEstado({ fase: 'listo', video, url: URL.createObjectURL(video.blob), archivo, compartible: puedeCompartirArchivo(archivo) });
+      const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.requestAnimationFrame(() => stageRef.current?.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' }));
     } catch (error) {
       setEstado({ fase: 'editando' });
       if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -170,7 +170,26 @@ export default function RecapPage() {
     setEstado({ fase: 'editando' });
   }
 
-  const nombreArchivo = (video: ResultadoVideo) => `bruuk-recap-2026.${video.extension}`;
+  function guardarOCompartir() {
+    if (estado.fase !== 'listo') return;
+    const { archivo, compartible } = estado;
+    if (!compartible) {
+      descargarArchivo(archivo, archivo.name);
+      return;
+    }
+    setAviso('');
+    // Sin await antes de navigator.share: el teléfono exige que salga directo del toque.
+    void compartirSoloArchivo(archivo).then((resultado) => {
+      if (resultado === 'bloqueado') setAviso('Tu teléfono pidió confirmar: toca otra vez «Guardar o subir».');
+      if (resultado === 'fallido') descargarArchivo(archivo, archivo.name);
+    });
+  }
+
+  function invitar() {
+    void compartirLink('https://bruuk.space/recap', '¿Ya hiciste tu recap 2026? Se arma en tu teléfono en un minuto:').then((resultado) => {
+      if (resultado === 'copiado') setAviso('Link copiado. Pégalo donde quieras.');
+    });
+  }
 
   const ocupado = estado.fase !== 'editando';
 
@@ -184,8 +203,8 @@ export default function RecapPage() {
       <header className="momentos-nav">
         <Link to="/" aria-label="Ir al inicio"><BruukLogo width={88} /></Link>
         <div className="momentos-nav-actions">
-          <span className="momentos-nav-title">/ RECAP 2026</span>
-          <Link className="momentos-back" to="/guadalajara"><ArrowLeft size={16} aria-hidden="true" /> REGRESAR</Link>
+          <span className="momentos-nav-title">{IS_APP_MODE ? '/ MOMENTOS' : '/ RECAP 2026'}</span>
+          {!IS_APP_MODE && <Link className="momentos-back" to="/guadalajara"><ArrowLeft size={16} aria-hidden="true" /> REGRESAR</Link>}
         </div>
       </header>
 
@@ -193,6 +212,7 @@ export default function RecapPage() {
 
       <main className={`recap-main ${fotos.length ? 'has-fotos' : ''}`}>
         <header className="recap-heading">
+          <p className="recap-cuenta"><i aria-hidden="true" /> SE ACABA EL 2026 EN <CuentaRegresiva variante="linea" /></p>
           <h1>Tu 2026 en fotos</h1>
           <p>Elige tus fotos del año y BRUUK arma el video del trend <em>“my 2026 in pictures”</em>, listo para Reels y TikTok.</p>
           <p className="recap-privacy"><Lock size={14} strokeWidth={2.4} aria-hidden="true" /> Todo pasa en tu teléfono: tus fotos no se suben ni se guardan en ningún lado.</p>
@@ -206,7 +226,7 @@ export default function RecapPage() {
           </button>
         ) : (
           <>
-            <section className="recap-stage" aria-label="Vista previa">
+            <section ref={stageRef} className="recap-stage" aria-label="Vista previa">
               <div className="recap-preview">
                 <canvas ref={canvasRef} width={ANCHO} height={ALTO} />
                 {estado.fase === 'listo' && (
@@ -223,18 +243,21 @@ export default function RecapPage() {
 
               {estado.fase === 'listo' ? (
                 <div className="recap-done">
-                  <button
-                    type="button"
-                    className="recap-primary"
-                    onClick={() => void compartirArchivo(estado.video.blob, nombreArchivo(estado.video), 'Mi 2026 en fotos · hecho en bruuk.space/recap').catch(() => descargarArchivo(estado.video.blob, nombreArchivo(estado.video)))}
-                  >
-                    <Share2 size={16} aria-hidden="true" /> GUARDAR / COMPARTIR
-                  </button>
-                  <button type="button" className="recap-secondary" onClick={() => descargarArchivo(estado.video.blob, nombreArchivo(estado.video))}>
-                    <Download size={16} aria-hidden="true" /> DESCARGAR
-                  </button>
-                  <button type="button" className="recap-link" onClick={volverAEditar}>EDITAR DE NUEVO</button>
-                  <p>Súbelo a Reels o TikTok y ponle el sonido en tendencia desde ahí.</p>
+                  <strong>¡LISTO! TU VIDEO YA ESTÁ HECHO</strong>
+                  {estado.compartible ? (
+                    <p>Toca <b>Guardar o subir</b>: en iPhone elige <b>«Guardar video»</b> para tenerlo en Fotos, o mándalo directo a Instagram o TikTok y ponle el sonido en tendencia.</p>
+                  ) : (
+                    <p>Descárgalo, pásalo a tu teléfono y súbelo a Reels o TikTok con el sonido en tendencia.</p>
+                  )}
+                  <div className="recap-done-acciones">
+                    <button type="button" className="recap-secondary" onClick={invitar}>
+                      <Send size={16} aria-hidden="true" /> INVITA A TUS AMIGOS
+                    </button>
+                    {estado.compartible && (
+                      <button type="button" className="recap-link" onClick={() => descargarArchivo(estado.archivo, estado.archivo.name)}>Descargar archivo</button>
+                    )}
+                    <button type="button" className="recap-link" onClick={volverAEditar}>Editar de nuevo</button>
+                  </div>
                 </div>
               ) : (
                 <div className="recap-stage-bar">
@@ -254,21 +277,6 @@ export default function RecapPage() {
                       <label>Izquierda<input value={textoIzq} maxLength={24} onChange={(e) => setTextoIzq(e.target.value)} /></label>
                       <label>Derecha<input value={textoDer} maxLength={24} onChange={(e) => setTextoDer(e.target.value)} /></label>
                     </div>
-                  </div>
-                  <div className="recap-card">
-                    <span className="recap-kicker">/ VELOCIDAD</span>
-                    <div className="recap-segmented" role="radiogroup" aria-label="Velocidad">
-                      {VELOCIDADES.map(({ valor, etiqueta }) => (
-                        <button key={valor} type="button" role="radio" aria-checked={pasos === valor} className={pasos === valor ? 'is-on' : ''} onClick={() => setPasos(valor)}>
-                          {etiqueta}
-                        </button>
-                      ))}
-                    </div>
-                    <label className="recap-toggle">
-                      <input type="checkbox" checked={grano} onChange={(e) => setGrano(e.target.checked)} />
-                      <i aria-hidden="true" />
-                      GRANO DE PELÍCULA
-                    </label>
                   </div>
                 </div>
               )}
@@ -312,6 +320,16 @@ export default function RecapPage() {
 
         {aviso && <p className="recap-aviso" role="alert">{aviso}</p>}
       </main>
+
+      {estado.fase === 'listo' && (
+        <div className="recap-generar">
+          <button type="button" className="recap-primary" onClick={guardarOCompartir}>
+            {estado.compartible
+              ? <><Share2 size={18} aria-hidden="true" /> GUARDAR O SUBIR A REELS</>
+              : <><Download size={18} aria-hidden="true" /> DESCARGAR {estado.video.extension.toUpperCase()}</>}
+          </button>
+        </div>
+      )}
 
       {fotos.length > 0 && estado.fase === 'editando' && (
         <div className="recap-generar">

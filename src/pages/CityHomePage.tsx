@@ -7,6 +7,7 @@ import { useSpots } from '../lib/useSpots';
 import { useRackPlaces } from '../rack/useRackPlaces';
 import { IS_APP_MODE } from '../lib/appMode';
 import { hasSignedIn } from '../lib/appSession';
+import { CuentaRegresiva } from '../recap/CuentaRegresiva';
 import './CityHomePage.css';
 
 type Section = {
@@ -55,7 +56,7 @@ export default function CityHomePage() {
         <Link to="/recap" className="city-recap-banner">
           <span className="city-recap-icon"><Film size={22} strokeWidth={2} aria-hidden="true" /></span>
           <span className="city-recap-copy">
-            <em>NUEVO · RECAP 2026</em>
+            <em>RECAP 2026 · SE ACABA EN <CuentaRegresiva variante="linea" /></em>
             <strong>Tu 2026 en fotos</strong>
             <span>Haz el video del trend “my 2026 in pictures”. Tus fotos no salen de tu teléfono.</span>
           </span>

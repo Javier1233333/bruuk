@@ -4,8 +4,8 @@ import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { AppSessionContext } from '../lib/appSession';
 import { AppRouteFallback } from './AppRouteFallback';
 
-// Pantallas que se ven sin sesión dentro del modo app
-const PUBLIC_PATHS = new Set(['/login', '/auth/action', '/privacidad']);
+// Pantallas que se ven sin sesión dentro del modo app (el recap no pide cuenta, igual que en la web)
+const PUBLIC_PATHS = new Set(['/login', '/auth/action', '/privacidad', '/recap', '/momentos']);
 
 // Modo app: hay que iniciar sesión para usar Bruuk. En el navegador la web sigue abierta.
 export default function AppAuthGate({ children }: { children: ReactNode }) {

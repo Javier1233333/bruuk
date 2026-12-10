@@ -1,0 +1,9 @@
+/* Cronómetro de fin de año (landing, home, recap) */
+.cuenta { font-variant-numeric: tabular-nums; }
+.cuenta-pill, .cuenta-linea { font-family: 'Outfit', sans-serif; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+
+.cuenta-grande { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 460px; }
+.cuenta-casilla { display: grid; gap: 4px; justify-items: center; padding: 14px 6px 12px; color: #0b0a12; background: #f7f6ff; box-shadow: 4px 4px 0 #0b0a12; }
+.cuenta-casilla strong { font: 800 clamp(1.9rem, 8vw, 3rem)/1 'Outfit', sans-serif; letter-spacing: -.03em; }
+.cuenta-casilla small { color: #6557d8; font: 800 .62rem 'Outfit', sans-serif; letter-spacing: .16em; }
+.cuenta.is-fin { font-family: 'Outfit', sans-serif; font-weight: 800; }
