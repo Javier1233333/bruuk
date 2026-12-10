@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Lock, Pause, Play, Plus, Share2, Shuffle } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Download, Lock, Pause, Play, Plus, Share2, Shuffle, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { BruukLogo } from '../components/BruukLogo';
@@ -6,17 +6,17 @@ import { compartirArchivo, descargarArchivo, logoComoImagen } from '../lib/share
 import { cargarFotos, liberarFoto, MAX_FOTOS, MIN_FOTOS, type FotoRecap } from './loadPhotos';
 import { ALTO, ANCHO, duracionRecap, FPS, prepararFuentes, RecapRenderer } from './renderer';
 import type { ResultadoVideo } from './exportVideo';
-import { RecapRoad } from './RecapRoad';
 import '../momentos/Momentos.css';
 import './Recap.css';
 
 // Recap "my 2026 · in pictures": eliges fotos, Bruuk arma el video del trend y lo guardas.
 // Todo pasa en el navegador: las fotos no se suben ni se guardan en ningún servidor.
 
+// Pasos (saltos) que dura cada foto; un paso son ~0.17 s, como en el trend.
 const VELOCIDADES = [
-  { valor: 0.55, etiqueta: 'RÁPIDO' },
-  { valor: 0.75, etiqueta: 'NORMAL' },
-  { valor: 1, etiqueta: 'LENTO' },
+  { valor: 7, etiqueta: 'RÁPIDO' },
+  { valor: 8, etiqueta: 'NORMAL' },
+  { valor: 10, etiqueta: 'LENTO' },
 ] as const;
 
 type Estado =
@@ -39,7 +39,7 @@ export default function RecapPage() {
   const [aviso, setAviso] = useState('');
   const [textoIzq, setTextoIzq] = useState('my 2026');
   const [textoDer, setTextoDer] = useState('in pictures');
-  const [segundos, setSegundos] = useState<number>(0.75);
+  const [pasos, setPasos] = useState<number>(8);
   const [grano, setGrano] = useState(true);
   const [semilla, setSemilla] = useState(2026);
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
@@ -69,11 +69,11 @@ export default function RecapPage() {
   }, []);
 
   const opciones = useMemo(
-    () => ({ segundosPorFoto: segundos, textoIzq, textoDer, grano, semilla, logo }),
-    [segundos, textoIzq, textoDer, grano, semilla, logo],
+    () => ({ pasosPorFoto: pasos, textoIzq, textoDer, grano, semilla, logo }),
+    [pasos, textoIzq, textoDer, grano, semilla, logo],
   );
   const hayVideo = fotos.length >= MIN_FOTOS;
-  const duracion = duracionRecap(fotos.length, segundos);
+  const duracion = duracionRecap(fotos.length, pasos);
 
   // Vista previa en vivo: el mismo motor que exporta, reproducido en bucle.
   useEffect(() => {
@@ -259,36 +259,53 @@ export default function RecapPage() {
                     <span className="recap-kicker">/ VELOCIDAD</span>
                     <div className="recap-segmented" role="radiogroup" aria-label="Velocidad">
                       {VELOCIDADES.map(({ valor, etiqueta }) => (
-                        <button key={valor} type="button" role="radio" aria-checked={segundos === valor} className={segundos === valor ? 'is-on' : ''} onClick={() => setSegundos(valor)}>
+                        <button key={valor} type="button" role="radio" aria-checked={pasos === valor} className={pasos === valor ? 'is-on' : ''} onClick={() => setPasos(valor)}>
                           {etiqueta}
                         </button>
                       ))}
                     </div>
-                    <div className="recap-card-row">
-                      <label className="recap-toggle">
-                        <input type="checkbox" checked={grano} onChange={(e) => setGrano(e.target.checked)} />
-                        <i aria-hidden="true" />
-                        GRANO DE PELÍCULA
-                      </label>
-                      <button type="button" className="recap-chip" onClick={() => { setFotos(mezclar); setSemilla((s) => s + 1); }}>
-                        <Shuffle size={14} aria-hidden="true" /> MEZCLAR
-                      </button>
-                    </div>
+                    <label className="recap-toggle">
+                      <input type="checkbox" checked={grano} onChange={(e) => setGrano(e.target.checked)} />
+                      <i aria-hidden="true" />
+                      GRANO DE PELÍCULA
+                    </label>
                   </div>
                 </div>
               )}
             </section>
 
-            <section className="recap-camino" aria-label="Orden de las fotos">
-              <span className="recap-kicker">/ TU CAMINO · ASÍ VA EL VIDEO</span>
-              <RecapRoad
-                fotos={fotos}
-                puedeAgregar={fotos.length < MAX_FOTOS && !ocupado}
-                cargando={cargando}
-                onAgregar={() => inputRef.current?.click()}
-                onMover={mover}
-                onQuitar={quitar}
-              />
+            <section className="recap-orden" aria-label="Orden de las fotos">
+              <div className="recap-orden-head">
+                <span className="recap-kicker">/ ORDEN DEL VIDEO</span>
+                <button type="button" className="recap-chip" onClick={() => { setFotos(mezclar); setSemilla((s) => s + 1); }} disabled={ocupado || fotos.length < 2}>
+                  <Shuffle size={14} aria-hidden="true" /> MEZCLAR
+                </button>
+              </div>
+              <ol className="recap-lista">
+                {fotos.map((foto, index) => {
+                  const numero = String(index + 1).padStart(2, '0');
+                  const ultima = index === fotos.length - 1;
+                  return (
+                    <li key={foto.id}>
+                      <b>{numero}</b>
+                      <img src={foto.mini} alt="" draggable={false} />
+                      <span className="recap-lista-nota">{index === 0 ? 'Abre' : ultima ? 'Cierra' : ''}</span>
+                      <span className="recap-lista-acciones">
+                        <button type="button" onClick={() => mover(index, -1)} disabled={ocupado || index === 0} aria-label={`Subir foto ${numero}`}><ArrowUp size={17} /></button>
+                        <button type="button" onClick={() => mover(index, 1)} disabled={ocupado || ultima} aria-label={`Bajar foto ${numero}`}><ArrowDown size={17} /></button>
+                        <button type="button" className="is-quitar" onClick={() => quitar(foto)} disabled={ocupado} aria-label={`Quitar foto ${numero}`}><X size={17} /></button>
+                      </span>
+                    </li>
+                  );
+                })}
+                {fotos.length < MAX_FOTOS && (
+                  <li className="recap-lista-agregar">
+                    <button type="button" onClick={() => inputRef.current?.click()} disabled={cargando || ocupado}>
+                      <Plus size={18} aria-hidden="true" /> {cargando ? 'Abriendo fotos…' : 'Agregar fotos'}
+                    </button>
+                  </li>
+                )}
+              </ol>
             </section>
           </>
         )}
