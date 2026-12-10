@@ -49,7 +49,6 @@
 /* Ajustes en tarjetas blancas */
 .recap-ajustes { display: grid; gap: 10px; margin-top: 6px; }
 .recap-card { display: grid; gap: 10px; padding: 16px; background: var(--m-card); border: 1px solid var(--m-line); }
-.recap-card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .recap-texts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .recap-texts label { display: grid; gap: 6px; color: var(--m-muted); font: 600 .78rem 'DM Sans', sans-serif; }
 .recap-texts input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; color: var(--m-ink); background: var(--m-soft); border: 0; border-radius: 0; outline: 0; font: 500 16px 'DM Sans', sans-serif; }
@@ -67,20 +66,23 @@
 .recap-toggle input:checked + i::after { transform: translateX(16px); }
 .recap-toggle input:focus-visible + i { outline: 2px solid var(--m-violet); outline-offset: 2px; }
 
-/* El camino de fotos */
-.recap-camino { display: grid; gap: 4px; padding: 0; }
-.recap-camino > .recap-kicker { text-align: center; }
-.recap-camino .momentos-road-nuevo:disabled { opacity: .5; }
-.recap-nodo { pointer-events: none; }
-.recap-nodo > * { pointer-events: auto; }
-.recap-nodo .momento-circulo { cursor: default; }
-.recap-nodo-acciones { display: flex; gap: 6px; }
-.recap-nodo.is-der .recap-nodo-acciones { justify-content: flex-end; }
-.recap-nodo-acciones button { position: relative; display: grid; width: 36px; height: 36px; place-items: center; color: var(--m-ink); background: var(--m-soft); border-radius: 50%; }
-.recap-nodo-acciones button::after { content: ''; position: absolute; inset: -4px; }
-.recap-nodo-acciones button.is-quitar { color: var(--m-danger); }
-.recap-nodo-acciones button:not(:disabled):active { transform: scale(.92); }
-@media (hover: hover) { .recap-nodo-acciones button:not(:disabled):hover { color: #fff; background: var(--m-violet); } .recap-nodo-acciones button.is-quitar:hover { background: var(--m-danger); } }
+/* Orden: una lista sencilla, una fila por foto */
+.recap-orden { display: grid; gap: 10px; padding: 0; }
+.recap-orden-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.recap-lista { margin: 0; padding: 0; list-style: none; background: var(--m-card); border: 1px solid var(--m-line); }
+.recap-lista li { display: grid; grid-template-columns: 26px 72px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 70px; padding: 8px 10px 8px 12px; }
+.recap-lista li + li { border-top: 1px solid var(--m-line); }
+.recap-lista b { color: var(--m-ink); font: 900 .9rem 'Outfit', sans-serif; letter-spacing: -.02em; }
+.recap-lista img { display: block; width: 72px; height: 54px; object-fit: cover; background: var(--m-soft); }
+.recap-lista-nota { color: var(--m-violet-deep); font: 800 .58rem 'Outfit', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.recap-lista-acciones { display: flex; gap: 6px; }
+.recap-lista-acciones button { display: grid; width: 40px; height: 40px; place-items: center; color: var(--m-ink); background: var(--m-soft) !important; }
+.recap-lista-acciones button:disabled { opacity: .3; }
+.recap-lista-acciones button.is-quitar { color: var(--m-danger); }
+.recap-lista-acciones button:not(:disabled):active { transform: scale(.94); }
+@media (hover: hover) { .recap-lista-acciones button:not(:disabled):hover { color: #fff; background: var(--m-ink) !important; } .recap-lista-acciones button.is-quitar:not(:disabled):hover { background: var(--m-danger) !important; } }
+.recap-lista li.recap-lista-agregar { display: block; padding: 10px; }
+.recap-lista-agregar button { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: 8px; color: var(--m-violet-deep); border: 1.5px dashed var(--m-violet) !important; font: 800 .66rem 'Outfit', sans-serif !important; letter-spacing: .12em; text-transform: uppercase; }
 
 /* Generar: barra fija abajo, como el botón flotante de Momentos */
 .recap-generar { position: fixed; z-index: 40; right: 0; bottom: 0; left: 0; display: flex; justify-content: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(247, 246, 255, 0), var(--m-bg) 40%); pointer-events: none; }
