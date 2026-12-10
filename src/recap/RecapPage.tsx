@@ -12,13 +12,6 @@ import './Recap.css';
 // Recap "my 2026 · in pictures": eliges fotos, Bruuk arma el video del trend y lo guardas.
 // Todo pasa en el navegador: las fotos no se suben ni se guardan en ningún servidor.
 
-// Pasos (saltos) que dura cada foto; un paso son ~0.17 s, como en el trend.
-const VELOCIDADES = [
-  { valor: 7, etiqueta: 'RÁPIDO' },
-  { valor: 8, etiqueta: 'NORMAL' },
-  { valor: 10, etiqueta: 'LENTO' },
-] as const;
-
 type Estado =
   | { fase: 'editando' }
   | { fase: 'generando'; avance: number }
@@ -39,8 +32,6 @@ export default function RecapPage() {
   const [aviso, setAviso] = useState('');
   const [textoIzq, setTextoIzq] = useState('my 2026');
   const [textoDer, setTextoDer] = useState('in pictures');
-  const [pasos, setPasos] = useState<number>(8);
-  const [grano, setGrano] = useState(true);
   const [semilla, setSemilla] = useState(2026);
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
   const [fuentesListas, setFuentesListas] = useState(false);
@@ -69,11 +60,11 @@ export default function RecapPage() {
   }, []);
 
   const opciones = useMemo(
-    () => ({ pasosPorFoto: pasos, textoIzq, textoDer, grano, semilla, logo }),
-    [pasos, textoIzq, textoDer, grano, semilla, logo],
+    () => ({ textoIzq, textoDer, semilla, logo }),
+    [textoIzq, textoDer, semilla, logo],
   );
   const hayVideo = fotos.length >= MIN_FOTOS;
-  const duracion = duracionRecap(fotos.length, pasos);
+  const duracion = duracionRecap(fotos.length);
 
   // Vista previa en vivo: el mismo motor que exporta, reproducido en bucle.
   useEffect(() => {
@@ -254,21 +245,6 @@ export default function RecapPage() {
                       <label>Izquierda<input value={textoIzq} maxLength={24} onChange={(e) => setTextoIzq(e.target.value)} /></label>
                       <label>Derecha<input value={textoDer} maxLength={24} onChange={(e) => setTextoDer(e.target.value)} /></label>
                     </div>
-                  </div>
-                  <div className="recap-card">
-                    <span className="recap-kicker">/ VELOCIDAD</span>
-                    <div className="recap-segmented" role="radiogroup" aria-label="Velocidad">
-                      {VELOCIDADES.map(({ valor, etiqueta }) => (
-                        <button key={valor} type="button" role="radio" aria-checked={pasos === valor} className={pasos === valor ? 'is-on' : ''} onClick={() => setPasos(valor)}>
-                          {etiqueta}
-                        </button>
-                      ))}
-                    </div>
-                    <label className="recap-toggle">
-                      <input type="checkbox" checked={grano} onChange={(e) => setGrano(e.target.checked)} />
-                      <i aria-hidden="true" />
-                      GRANO DE PELÍCULA
-                    </label>
                   </div>
                 </div>
               )}
