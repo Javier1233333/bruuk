@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Sparkles, Map, Globe, ArrowRight, Compass, Radio, RefreshCw } from 'lucide-react';
+import { Sparkles, Map, Globe, ArrowRight, Compass, Radio, RefreshCw, Film } from 'lucide-react';
 import { ManifestoModal } from './components/ManifestoModal';
 import { PrivacyModal } from './components/PrivacyModal';
 import { UsagePolicyModal } from './components/UsagePolicyModal';
 import { BruukLogo } from './components/BruukLogo';
 import { useRecommendationTransition } from './components/RecommendationTransition';
 import { useSpots } from './lib/useSpots';
+import { CuentaRegresiva } from './recap/CuentaRegresiva';
 import './App.css';
 
 const CAROUSEL_IMAGES = [
@@ -57,6 +58,14 @@ function App() {
           </div>
           <nav className="header-main-nav" aria-label="Navegación principal">
             <button
+              className="header-secondary-link header-recap-link"
+              type="button"
+              onClick={() => transitionTo('/recap')}
+              aria-label="Recap 2026: tu año en fotos"
+            >
+              <Film size={15} strokeWidth={2.5} aria-hidden="true" /> <span>RECAP 2026</span>
+            </button>
+            <button
               className="header-secondary-link header-submit-spot-link"
               type="button"
               onClick={() => transitionTo('/sube-un-spot')}
@@ -78,6 +87,12 @@ function App() {
         {/* Spacious Dark Main Hero Section */}
         <section className="hero-main-dark">
           <div className="container">
+            <button type="button" className="hero-recap-pill animate-fade-in" onClick={() => transitionTo('/recap')}>
+              <i aria-hidden="true" />
+              <span>RECAP 2026 · SE ACABA EN</span>
+              <CuentaRegresiva variante="pill" />
+              <ArrowRight size={15} strokeWidth={3} aria-hidden="true" />
+            </button>
             <h1 className="animate-fade-in animate-glitch-loop brand-gradient-text glitch-hover" data-text="Menos pantalla. Más mundo.">
               Menos pantalla.<br />Más mundo.
             </h1>
@@ -89,6 +104,25 @@ function App() {
                 <Compass size={22} strokeWidth={2.5} />
                 EXPLORAR GUADALAJARA <ArrowRight size={20} strokeWidth={3} />
               </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-recap" aria-labelledby="landing-recap-title">
+          <div className="container landing-recap-grid">
+            <div className="landing-recap-copy">
+              <span className="landing-recap-kicker">/ SE ACABA EL 2026</span>
+              <h2 id="landing-recap-title">TU 2026<br />EN FOTOS.</h2>
+              <CuentaRegresiva variante="grande" />
+              <p>Elige tus fotos y Bruuk arma el video del trend <strong>“my 2026 in pictures”</strong>. Gratis, sin cuenta y tus fotos no salen de tu teléfono.</p>
+              <button className="landing-recap-cta" type="button" onClick={() => transitionTo('/recap')}>
+                HAZ TU RECAP <ArrowRight size={20} strokeWidth={3} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="landing-recap-marcos" aria-hidden="true">
+              <i><i><i><i /></i></i></i>
+              <span>my 2026</span>
+              <span>in pictures</span>
             </div>
           </div>
         </section>

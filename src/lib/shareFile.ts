@@ -44,3 +44,46 @@ export function descargarArchivo(blob: Blob, nombre: string) {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
+
+// ¿La hoja del sistema acepta este archivo? (en móviles sí; en casi todas las computadoras no).
+export function puedeCompartirArchivo(file: File) {
+  try {
+    return typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] }) === true;
+  } catch {
+    return false;
+  }
+}
+
+export type ResultadoCompartir = 'compartido' | 'cancelado' | 'bloqueado' | 'copiado' | 'fallido';
+
+// Comparte sólo el archivo, sin texto: en iPhone el texto esconde "Guardar video"
+// y hace que Instagram reciba el texto en vez del video.
+// Hay que llamarla directo desde el toque (sin await antes) o el teléfono la bloquea.
+export async function compartirSoloArchivo(file: File): Promise<ResultadoCompartir> {
+  try {
+    await navigator.share({ files: [file] });
+    return 'compartido';
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return 'cancelado';
+    if (error instanceof DOMException && error.name === 'NotAllowedError') return 'bloqueado';
+    return 'fallido';
+  }
+}
+
+// Comparte un link con la hoja del sistema; en computadora lo copia.
+export async function compartirLink(url: string, texto: string): Promise<ResultadoCompartir> {
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ url, text: texto });
+      return 'compartido';
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return 'cancelado';
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${texto} ${url}`);
+    return 'copiado';
+  } catch {
+    return 'fallido';
+  }
+}

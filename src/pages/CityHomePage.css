@@ -64,7 +64,8 @@
 .city-recap-banner:hover, .city-recap-banner:focus-visible { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 rgba(184, 175, 254, .4); }
 .city-recap-icon { width: 46px; height: 46px; display: grid; place-items: center; background: #0e0d1a; color: #b8affe; }
 .city-recap-copy { display: grid; gap: 3px; min-width: 0; }
-.city-recap-copy em { font: 800 .6rem 'Outfit', sans-serif; font-style: normal; letter-spacing: .16em; opacity: .75; }
+.city-recap-copy em { font: 800 .6rem 'Outfit', sans-serif; font-style: normal; letter-spacing: .16em; }
+.city-recap-copy em .cuenta { margin-left: 4px; padding: 2px 6px; color: #f7f6ff; background: #0e0d1a; font-size: .7rem; letter-spacing: .04em; }
 .city-recap-copy strong { font: 900 clamp(1.2rem, 2.4vw, 1.9rem)/.95 'Outfit', sans-serif; letter-spacing: -.035em; text-transform: uppercase; }
 .city-recap-copy > span { font-size: .86rem; line-height: 1.35; }
 .city-recap-cta { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; background: #0e0d1a; color: #f7f6ff; font: 800 .66rem 'Outfit', sans-serif; letter-spacing: .12em; white-space: nowrap; }

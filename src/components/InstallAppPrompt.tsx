@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, Download, EllipsisVertical, Globe, Plus, Share, SquarePlus, X } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { ArrowRight, Download, EllipsisVertical, Film, Globe, Plus, Share, SquarePlus, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { CuentaRegresiva } from '../recap/CuentaRegresiva';
 import { isStandalone } from '../lib/appMode';
 import './InstallAppPrompt.css';
 
@@ -11,6 +12,8 @@ const DISMISS_KEY = 'bruuk-install-dismissed';
 const DISMISS_DAYS = 30;
 // Sólo en las portadas: en feeds y formularios estorbaría a las acciones de abajo.
 const PROMPT_ROUTES = new Set(['/', '/guadalajara']);
+// El recap se abre directo (llegan desde Reels/TikTok a hacer su video): sin guía encima.
+const SIN_GUIA = new Set(['/auth/action', '/recap', '/momentos']);
 
 const isIos = () => {
   const ua = navigator.userAgent;
@@ -58,11 +61,12 @@ const STEPS: Record<Platform, { icon: typeof Share; text: ReactNode }[]> = {
 
 export function InstallAppPrompt() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [showIosHelp, setShowIosHelp] = useState(false);
   const [hidden, setHidden] = useState(() => isStandalone() || wasDismissed(DISMISS_KEY));
   // La guía sale cada vez que se abre Bruuk en el teléfono (no en los enlaces de los correos).
-  const [showGuide, setShowGuide] = useState(() => !isStandalone() && isPhone() && window.location.pathname !== '/auth/action');
+  const [showGuide, setShowGuide] = useState(() => !isStandalone() && isPhone() && !SIN_GUIA.has(window.location.pathname.replace(/\/$/, '')));
   // Si la persona acaba de cerrar la guía, el aviso chico espera a la siguiente visita.
   const [guideClosedNow, setGuideClosedNow] = useState(false);
   const [platform, setPlatform] = useState<Platform>(() => (isIos() ? 'ios' : 'android'));
@@ -167,6 +171,14 @@ export function InstallAppPrompt() {
                 <Download size={18} aria-hidden="true" /> INSTALAR BRUUK
               </button>
             )}
+            <button type="button" className="install-guide-recap" onClick={() => { closeGuide(); navigate('/recap'); }}>
+              <Film size={20} aria-hidden="true" />
+              <span>
+                <small>RECAP 2026 · SE ACABA EN <CuentaRegresiva variante="linea" /></small>
+                HAZ TU VIDEO DEL AÑO
+              </span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
             <button type="button" className="install-guide-web" onClick={closeGuide}>
               <Globe size={18} aria-hidden="true" /> SITIO WEB <ArrowRight size={16} aria-hidden="true" />
             </button>

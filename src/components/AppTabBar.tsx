@@ -1,13 +1,15 @@
-import { BookHeart, Dices, House, Plus, Shirt } from 'lucide-react';
+import { Dices, Film, House, Plus, Shirt } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { IS_APP_MODE } from '../lib/appMode';
+import { anoTerminado } from '../recap/cuenta';
 import './AppTabBar.css';
 
 const TABS = [
   { to: '/guadalajara/spots', label: 'Inicio', icon: House, match: (path: string) => path === '/guadalajara' || path === '/guadalajara/spots' },
   { to: '/guadalajara/rack', label: 'Rack', icon: Shirt, match: (path: string) => path === '/guadalajara/rack' || path === '/guadalajara/atardeceres' },
   { to: '/guadalajara/arma-tu-plan', label: 'Plan', icon: Dices, match: (path: string) => path === '/guadalajara/arma-tu-plan' },
-  { to: '/momentos', label: 'Momentos', icon: BookHeart, match: (path: string) => path === '/momentos' },
+  // Por ahora Momentos es el recap 2026 (el camino de recuerdos queda guardado sin ruta).
+  { to: '/momentos', label: 'Momentos', icon: Film, match: (path: string) => path === '/momentos' || path === '/recap' },
 ];
 
 // Vibración corta al tocar el menú (Android; iOS la ignora).
@@ -26,7 +28,7 @@ export function AppTabBar() {
   if (!IS_APP_MODE || pathname === '/login' || pathname === '/auth/action') return null;
 
   const [inicio, rack, plan, momentos] = TABS;
-  const renderTab = ({ to, label, icon: Icon, match }: (typeof TABS)[number]) => (
+  const renderTab = ({ to, label, icon: Icon, match }: (typeof TABS)[number], nuevo = false) => (
     <Link
       key={to}
       to={to}
@@ -42,6 +44,7 @@ export function AppTabBar() {
     >
       <Icon size={22} strokeWidth={2} aria-hidden="true" />
       <span>{label}</span>
+      {nuevo && <b className="app-tab-nuevo">RECAP</b>}
     </Link>
   );
 
@@ -54,7 +57,7 @@ export function AppTabBar() {
         <span>Spot</span>
       </NavLink>
       {renderTab(plan)}
-      {renderTab(momentos)}
+      {renderTab(momentos, !anoTerminado())}
     </nav>
   );
 }
