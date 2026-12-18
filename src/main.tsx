@@ -19,11 +19,6 @@ const PrivacyPage = lazy(() =>
     default: module.PrivacyPage,
   })),
 )
-const RackPlaces = lazy(() =>
-  import('./rack/RackPlaces').then((module) => ({
-    default: module.RackPlaces,
-  })),
-)
 const CityHomePage = lazy(() => import('./pages/CityHomePage'))
 const AuthLayout = lazy(() => import('./components/AuthLayout'))
 const AppAuthGate = lazy(() => import('./components/AppAuthGate'))
@@ -37,7 +32,7 @@ const SunsetPage = lazy(() => import('./pages/SunsetPage'))
 const PlanBuilderPage = lazy(() => import('./pages/PlanBuilderPage'))
 const RoutesPage = lazy(() => import('./pages/RoutesPage'))
 const EventsPage = lazy(() => import('./pages/EventsPage'))
-const MemoryMicrosite = lazy(() => import('./momentos/MemoryMicrosite'))
+const ClubPage = lazy(() => import('./pages/ClubPage'))
 const RecapPage = lazy(() => import('./recap/RecapPage'))
 // Expande Bruuk queda fuera del bundle hasta configurar sus keys.
 const MuseumRoutePage = lazy(() =>
@@ -97,25 +92,29 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/planes/:slug" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/para-lugares" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/admin/eventos" element={<Navigate to="/guadalajara" replace />} />
-          {/* Pública: el video se arma en el navegador, las fotos no salen del teléfono */}
+          {/* Pública: el video se arma en el navegador, las fotos no salen del teléfono.
+              Por ahora Momentos es el recap; el camino de recuerdos (src/momentos) queda sin ruta. */}
           <Route path="/recap" element={<RecapPage />} />
+          <Route path="/momentos" element={<RecapPage />} />
           <Route path="/:city/spots" element={<OceanLanding />} />
-          <Route path="/:city/rack" element={<RackPlaces />} />
+          {/* Rack vuelve a ser la tienda de Javi (repo aparte): sus lugares viven en el feed, filtro Vintage.
+              src/rack/RackPlaces.tsx se queda en el código sin ruta. */}
+          <Route path="/:city/rack" element={<Navigate to="/guadalajara/spots?cat=vintage" replace />} />
+          {/* Públicas: el club de cine se comparte en videos y el registro no pide cuenta */}
+          <Route path="/:city/eventos" element={<EventsPage />} />
+          <Route path="/:city/clubes/:slug" element={<ClubPage />} />
           {/* Pública: los planes compartidos por WhatsApp abren sin pedir cuenta */}
           <Route path="/:city/rutas" element={<RoutesPage />} />
           <Route path="/:city/planes" element={<Navigate to="/guadalajara/senales" replace />} />
           <Route path="/:city/planes/:slug" element={<Navigate to="/guadalajara" replace />} />
-          {/* Solo Spots y Rack son libres en la web; lo demás pide iniciar sesión */}
+          {/* El feed, rutas, recap y clubes son libres en la web; lo demás pide iniciar sesión */}
           <Route element={<RequireLogin />}>
             <Route path="/sube-un-spot" element={<SubmitSpotPage />} />
-            {/* Momentos se guarda sólo en el teléfono (IndexedDB), sin servidor */}
-            <Route path="/momentos" element={<MemoryMicrosite />} />
             <Route path="/radar/museo-cabanas-cafe-redescubrimiento" element={<RadarCabanasPage />} />
             <Route path="/radar/maz-desayuno-cafe-zapopan" element={<RadarMazRoutePage />} />
             <Route path="/guadalajara/ruta-museos" element={<MuseumRoutePage />} />
             <Route path="/guadalajara/atardeceres" element={<SunsetPage />} />
             <Route path="/:city/arma-tu-plan" element={<PlanBuilderPage />} />
-            <Route path="/:city/eventos" element={<EventsPage />} />
             <Route path="/:city/senales" element={<RadarPage />} />
           </Route>
           <Route path="/:city" element={<CityHomePage />} />

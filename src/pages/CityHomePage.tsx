@@ -7,6 +7,7 @@ import { useSpots } from '../lib/useSpots';
 import { useRackPlaces } from '../rack/useRackPlaces';
 import { IS_APP_MODE } from '../lib/appMode';
 import { hasSignedIn } from '../lib/appSession';
+import { CuentaRegresiva } from '../recap/CuentaRegresiva';
 import './CityHomePage.css';
 
 type Section = {
@@ -33,11 +34,11 @@ export default function CityHomePage() {
   const signedIn = hasSignedIn();
   const sections: Section[] = [
     { to: '/guadalajara/spots', title: 'Comer y tomar', copy: 'Cafés, comida y bares elegidos a mano.', icon: Compass, meta: `${spotCount} lugares`, free: true },
-    { to: '/guadalajara/rack', title: 'Vintage y tianguis', copy: 'Ropa, objetos y mercados con historia.', icon: Store, meta: `${rackCount} lugares`, free: true },
+    { to: '/guadalajara/spots?cat=vintage', title: 'Vintage y tianguis', copy: 'Ropa, objetos y mercados con historia.', icon: Store, meta: `${rackCount} lugares`, free: true },
     { to: '/guadalajara/rutas', title: 'Rutas listas', copy: 'Planes ya armados para salir hoy.', icon: Route, meta: `${CURATED_ROUTES.length} rutas`, open: true },
     { to: '/guadalajara/senales', title: 'Planes y rutas', copy: 'Lo que está por pasar en la ciudad.', icon: Radio },
     { to: '/guadalajara/arma-tu-plan', title: 'Arma tu plan', copy: 'Gira la ruleta y sal hoy.', icon: Dices },
-    { to: '/guadalajara/eventos', title: 'Eventos', copy: 'Encuentros en persona. Próximamente.', icon: CalendarDays },
+    { to: '/guadalajara/eventos', title: 'Eventos y clubes', copy: 'Club de cine abierto. Conoce gente en persona.', icon: CalendarDays, open: true },
   ];
 
   return (
@@ -55,7 +56,7 @@ export default function CityHomePage() {
         <Link to="/recap" className="city-recap-banner">
           <span className="city-recap-icon"><Film size={22} strokeWidth={2} aria-hidden="true" /></span>
           <span className="city-recap-copy">
-            <em>NUEVO · RECAP 2026</em>
+            <em>RECAP 2026 · SE ACABA EN <CuentaRegresiva variante="linea" /></em>
             <strong>Tu 2026 en fotos</strong>
             <span>Haz el video del trend “my 2026 in pictures”. Tus fotos no salen de tu teléfono.</span>
           </span>

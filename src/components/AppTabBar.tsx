@@ -1,13 +1,17 @@
-import { BookHeart, Dices, House, Plus, Shirt } from 'lucide-react';
+import { useLayoutEffect } from 'react';
+import { Dices, Film, House, Plus, Ticket } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IS_APP_MODE } from '../lib/appMode';
+import { IS_APP_MODE, MENU_APP } from '../lib/appMode';
+import { anoTerminado } from '../recap/cuenta';
 import './AppTabBar.css';
 
 const TABS = [
-  { to: '/guadalajara/spots', label: 'Inicio', icon: House, match: (path: string) => path === '/guadalajara' || path === '/guadalajara/spots' },
-  { to: '/guadalajara/rack', label: 'Rack', icon: Shirt, match: (path: string) => path === '/guadalajara/rack' || path === '/guadalajara/atardeceres' },
+  { to: '/guadalajara/spots', label: 'Inicio', icon: House, match: (path: string) => path === '/guadalajara' || path === '/guadalajara/spots' || path === '/guadalajara/atardeceres' },
+  // Rack volvió a ser la tienda de Javi: su lugar en el menú ahora es Eventos y clubes.
+  { to: '/guadalajara/eventos', label: 'Clubes', icon: Ticket, match: (path: string) => path === '/guadalajara/eventos' || path.startsWith('/guadalajara/clubes/') },
   { to: '/guadalajara/arma-tu-plan', label: 'Plan', icon: Dices, match: (path: string) => path === '/guadalajara/arma-tu-plan' },
-  { to: '/momentos', label: 'Momentos', icon: BookHeart, match: (path: string) => path === '/momentos' },
+  // Por ahora Momentos es el recap 2026 (el camino de recuerdos queda guardado sin ruta).
+  { to: '/momentos', label: 'Momentos', icon: Film, match: (path: string) => path === '/momentos' || path === '/recap' },
 ];
 
 // Vibración corta al tocar el menú (Android; iOS la ignora).
@@ -20,13 +24,26 @@ const scrollToTop = () => {
   document.querySelectorAll<HTMLElement>('.tiktok-scroll-container').forEach((el) => el.scrollTo({ top: 0, behavior }));
 };
 
-// Menú inferior del modo app. El botón central es "Sube un spot"; Eventos vive arriba, en CityNav.
+// Pantallas sin menú: la landing de la web, el login y las páginas sueltas.
+const SIN_MENU = new Set(['/login', '/auth/action', '/privacidad', '/negocios']);
+const esMicrositioMuseos = window.location.hostname.toLowerCase() === 'museos.bruuk.space';
+const llevaMenu = (pathname: string) =>
+  MENU_APP && !esMicrositioMuseos && !SIN_MENU.has(pathname) && !pathname.startsWith('/admin') && (IS_APP_MODE || pathname !== '/');
+
+// Menú inferior, en la app instalada y en el navegador. El botón central es "Sube un spot".
 export function AppTabBar() {
   const { pathname } = useLocation();
-  if (!IS_APP_MODE || pathname === '/login' || pathname === '/auth/action') return null;
+  const visible = llevaMenu(pathname);
 
-  const [inicio, rack, plan, momentos] = TABS;
-  const renderTab = ({ to, label, icon: Icon, match }: (typeof TABS)[number]) => (
+  // html.has-app-menu reserva el alto del menú (ver AppTabBar.css).
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('has-app-menu', visible);
+  }, [visible]);
+
+  if (!visible) return null;
+
+  const [inicio, clubes, plan, momentos] = TABS;
+  const renderTab = ({ to, label, icon: Icon, match }: (typeof TABS)[number], nuevo = false) => (
     <Link
       key={to}
       to={to}
@@ -42,19 +59,20 @@ export function AppTabBar() {
     >
       <Icon size={22} strokeWidth={2} aria-hidden="true" />
       <span>{label}</span>
+      {nuevo && <b className="app-tab-nuevo">RECAP</b>}
     </Link>
   );
 
   return (
     <nav className="app-tabbar" aria-label="Menú de Bruuk">
       {renderTab(inicio)}
-      {renderTab(rack)}
+      {renderTab(clubes)}
       <NavLink to="/sube-un-spot" className={({ isActive }) => `app-tab app-tab-add ${isActive ? 'is-active' : ''}`} aria-label="Sube un spot" onClick={tapFeedback}>
         <i><Plus size={26} strokeWidth={2.6} aria-hidden="true" /></i>
         <span>Spot</span>
       </NavLink>
       {renderTab(plan)}
-      {renderTab(momentos)}
+      {renderTab(momentos, !anoTerminado())}
     </nav>
   );
 }

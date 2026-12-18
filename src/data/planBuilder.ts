@@ -6,6 +6,7 @@ import rackData from './rack.json' with { type: 'json' };
 import cultureData from '../../lugares-mapa-gdl.json' with { type: 'json' };
 import { SPOT_MAP_LINKS } from '../rack/spotMapLinks.js';
 import { ZONES, spotZone, suggestZone, type PlanZone, type ZoneShapes } from '../lib/zones.js';
+import { spotVisible } from './suspendidos.js';
 
 export type PlanInterest = 'cafe' | 'comida' | 'noche' | 'vintage' | 'cultura' | 'atardecer';
 export type { PlanZone };
@@ -247,7 +248,7 @@ export function buildPlanPlaces({ spots, rack, sunsets, shapes }: { spots: Catal
   const sunsetIds = new Set(sunsets.map((entry) => (typeof entry === 'string' ? entry : entry.id)));
   const places: PlanPlace[] = [
     ...spots
-      .filter((spot) => (spot.city ?? 'guadalajara') === 'guadalajara' && !sunsetIds.has(spot.id))
+      .filter((spot) => (spot.city ?? 'guadalajara') === 'guadalajara' && !sunsetIds.has(spot.id) && spotVisible(spot))
       .map((spot) => ({
         id: spot.id,
         name: spot.name,

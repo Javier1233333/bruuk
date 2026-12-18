@@ -42,5 +42,10 @@
 .install-guide-primary, .install-guide-web { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; font: 900 .82rem 'Outfit', sans-serif; letter-spacing: .1em; cursor: pointer; touch-action: manipulation; }
 .install-guide-primary { color: #0b0a12; background: #b8affe; border: 1.5px solid #0b0a12; box-shadow: 4px 4px 0 #8b7cf6; }
 .install-guide-web { color: #f7f6ff; background: transparent; border: 1.5px solid rgba(255,255,255,.5); }
-.install-guide-close:focus-visible, .install-guide-platforms button:focus-visible, .install-guide-primary:focus-visible, .install-guide-web:focus-visible { outline: 2px solid #8b7cf6; outline-offset: 2px; }
+.install-guide-recap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; color: #0b0a12; background: #b8affe; border: 0; box-shadow: 4px 4px 0 #8b7cf6; font: 900 .9rem 'Outfit', sans-serif; letter-spacing: .06em; text-align: left; cursor: pointer; touch-action: manipulation; }
+.install-guide-recap > span { display: grid; gap: 3px; }
+.install-guide-recap small { font: 800 .58rem 'Outfit', sans-serif; letter-spacing: .12em; }
+.install-guide-recap .cuenta { margin-left: 3px; padding: 1px 5px; color: #f7f6ff; background: #0b0a12; font-size: .66rem; letter-spacing: .03em; }
+.install-guide-recap:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #8b7cf6; }
+.install-guide-close:focus-visible, .install-guide-recap:focus-visible, .install-guide-platforms button:focus-visible, .install-guide-primary:focus-visible, .install-guide-web:focus-visible { outline: 2px solid #8b7cf6; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .install-guide { animation: none; } }

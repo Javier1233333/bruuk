@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Dices, Globe, Lock, MapPin, Plus, Search, Sparkles, X, type LucideIcon } from 'lucide-react';
-import { INTEREST_OPTIONS, ROULETTE_MAX_STOPS, ROULETTE_MIN_STOPS, type PlanInterest } from '../data/planBuilder';
+import { ArrowUpRight, Check, Dices, Globe, Lock, MapPin, Plus, Search, Share2, X, type LucideIcon } from 'lucide-react';
+import { INTEREST_OPTIONS, ROULETTE_MAX_STOPS, type PlanInterest } from '../data/planBuilder';
+import { compartirLink } from '../lib/shareFile';
 import { addToPlan, removeFromPlan, usePlanCart } from '../lib/planCart';
 import { INTEREST_ICONS, placeIcon } from '../lib/placeIcons';
 import { usePlanCatalog } from '../lib/planCatalog';
@@ -12,7 +13,8 @@ import { PlanAddStop } from './PlanAddStop';
    Ruleta a lo Urbanspoon, lo más simple posible:
    dos carretes (ZONA y QUÉ) y un botón. Tocar un carrete lo deja
    fijo. Sale un lugar; si late, "Agregar a mi plan". "Mi plan" es
-   el mismo que se llena desde Spots (src/lib/planCart.ts).
+   el mismo que se llena desde el feed (src/lib/planCart.ts).
+   Sin IA: Mi plan es la lista final, con cómo llegar y compartir.
    ============================================================ */
 
 // "toda" = donde sea: la única cara con los lugares que no tienen zona (atardeceres, varios bares).
@@ -33,7 +35,7 @@ const WHAT_STOP_MS = 900;
 const randomItem = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 const zoneFaceLabel = (zone: ZoneFace) => ZONE_FACES.find((face) => face.value === zone)!.label;
 
-export function PlanRoulette({ onGenerate, disabled }: { onGenerate: () => void; disabled: boolean }) {
+export function PlanRoulette() {
   const { places, getPlace } = usePlanCatalog();
   const cart = usePlanCart();
   const [zone, setZone] = useState<ZoneFace | null>(null);
@@ -43,13 +45,13 @@ export function PlanRoulette({ onGenerate, disabled }: { onGenerate: () => void;
   const [rolling, setRolling] = useState<{ zone: ZoneFace; what: PlanInterest } | null>(null);
   // Buscador para terminar de armar el plan: museos, un café en específico, lo que sea.
   const [searching, setSearching] = useState(false);
+  const [aviso, setAviso] = useState('');
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const taken = new Set(cart);
   const isSpinning = rolling !== null;
   const isFull = cart.length >= ROULETTE_MAX_STOPS;
-  const canBuild = cart.length >= ROULETTE_MIN_STOPS;
 
   const candidates = (zoneFace: ZoneFace, interest: PlanInterest) =>
     places.filter((place) => place.interest === interest && !taken.has(place.id) && place.id !== hitId && (zoneFace === 'toda' || routeZone(place) === zoneFace));
@@ -110,6 +112,15 @@ export function PlanRoulette({ onGenerate, disabled }: { onGenerate: () => void;
   const shownWhat = rolling?.what ?? what;
   const cartPlaces = cart.map((id) => getPlace(id)).filter((place) => place !== undefined);
 
+  // Comparte la lista tal cual: nombre y cómo llegar de cada parada.
+  const compartirPlan = () => {
+    const lista = cartPlaces.map((place, index) => `${index + 1}. ${place.name}${place.mapsUrl ? ` · ${place.mapsUrl}` : ''}`).join('\n');
+    setAviso('');
+    void compartirLink('https://bruuk.space/guadalajara/arma-tu-plan', `Mi plan en Bruuk:\n${lista}\n\nArma el tuyo:`).then((resultado) => {
+      if (resultado === 'copiado') setAviso('Plan copiado. Pégalo donde quieras.');
+    });
+  };
+
   const reel = (id: Reel, label: string, text: string | null, Icon: LucideIcon) => {
     const locked = locks[id] && text !== null;
     return (
@@ -164,6 +175,7 @@ export function PlanRoulette({ onGenerate, disabled }: { onGenerate: () => void;
               <li key={place.id}>
                 <b>{index + 1}</b>
                 <span>{place.name}</span>
+                {place.mapsUrl && <a href={place.mapsUrl} target="_blank" rel="noreferrer" aria-label={`Cómo llegar a ${place.name}`}><MapPin size={16} aria-hidden="true" /></a>}
                 <button type="button" onClick={() => removeFromPlan(place.id)} disabled={isSpinning} aria-label={`Quitar ${place.name}`}><X size={16} aria-hidden="true" /></button>
               </li>
             ))}
@@ -179,15 +191,17 @@ export function PlanRoulette({ onGenerate, disabled }: { onGenerate: () => void;
       </section>
 
       <div className="plan-step-actions plan-roulette-actions">
-        <button type="button" className={canBuild ? 'plan-builder-secondary plan-roulette-respin' : 'plan-builder-button plan-roulette-spin'} onClick={spin} disabled={isSpinning || disabled || !canSpin}>
+        <button type="button" className={cartPlaces.length ? 'plan-builder-secondary plan-roulette-respin' : 'plan-builder-button plan-roulette-spin'} onClick={spin} disabled={isSpinning || !canSpin}>
           <Dices size={21} aria-hidden="true" /> GIRAR
         </button>
-        {canBuild && (
-          <button type="button" className="plan-builder-button" onClick={onGenerate} disabled={isSpinning || disabled}>
-            ARMAR PLAN <Sparkles size={18} aria-hidden="true" />
+        {cartPlaces.length > 0 && (
+          <button type="button" className="plan-builder-button" onClick={compartirPlan} disabled={isSpinning}>
+            <Share2 size={18} aria-hidden="true" /> COMPARTIR MI PLAN
           </button>
         )}
       </div>
+
+      {aviso && <p className="plan-reels-hint" role="status">{aviso}</p>}
 
       {searching && (
         <PlanAddStop

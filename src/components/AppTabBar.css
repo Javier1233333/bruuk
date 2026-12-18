@@ -1,12 +1,12 @@
 /* Alto del menú: las páginas de pantalla completa lo restan con var(--app-dvh)/var(--app-svh). */
 :root { --app-tabbar-h: 0px; --app-dvh: 100dvh; --app-svh: 100svh; }
-html.is-app-mode {
+html.has-app-menu {
   --app-tabbar-pad: calc(env(safe-area-inset-bottom) + 8px);
   --app-tabbar-h: calc(70px + var(--app-tabbar-pad));
   --app-dvh: calc(100dvh - var(--app-tabbar-h));
   --app-svh: calc(100svh - var(--app-tabbar-h));
 }
-html.is-app-mode body { padding-bottom: var(--app-tabbar-h); }
+html.has-app-menu body { padding-bottom: var(--app-tabbar-h); }
 /* Como app nativa: sin barras de scroll (se sigue deslizando igual) ni rebote al final. */
 html.is-app-mode, html.is-app-mode body { overscroll-behavior: none; }
 html.is-app-mode, html.is-app-mode * { scrollbar-width: none; }
@@ -82,3 +82,6 @@ html.is-app-mode :is(button, a):active:not(:disabled) { opacity: .72; }
 @media (min-width: 700px) {
   .app-tabbar { right: 50%; left: auto; width: 520px; transform: translateX(50%); border-inline: 1.5px solid rgba(255, 255, 255, .16); }
 }
+
+/* Etiqueta "RECAP" sobre Momentos mientras dura la temporada de recaps */
+.app-tab-nuevo { position: absolute; top: 5px; left: calc(50% + 6px); padding: 2px 4px; color: #0b0a12; background: #b8affe; font: 800 .5rem/1 'Outfit', sans-serif; letter-spacing: .08em; box-shadow: 2px 2px 0 #8b7cf6; }

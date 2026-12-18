@@ -1,7 +1,8 @@
-// Motor del recap "my 2026 · in pictures": cada foto entra cerrada y lavada y se abre hacia afuera, y
-// TODO el cuadro anterior (con sus recuadros adentro) se encoge a un recuadro que se va a una orilla.
-// Así se arma la recursión "foto dentro de foto dentro de foto".
-// Como en el trend, nada se mueve suave: la imagen cambia a saltos (~6 por segundo), como stop-motion.
+// Motor del recap "my 2026 · in pictures": el "zoom infinito" del trend, igual que se hace en Premiere.
+//  1. Cada foto se "hornea" con la anterior encajada en una miniatura (comp_i = foto i + comp_{i-1}).
+//  2. Una cámara se aleja: arranca con la miniatura llenando la pantalla (se ve la foto anterior completa)
+//     y termina con la foto nueva entera. La foto y su miniatura se mueven juntas.
+//  3. Todo va a saltos (~6.7 por segundo), como el efecto de posterizar tiempo.
 // Todo se dibuja en un canvas del navegador: las fotos nunca salen del teléfono.
 
 export const ANCHO = 1440;
@@ -12,24 +13,22 @@ const PAPEL = '#f7f6ff';
 const VIOLETA_PROFUNDO = '#6557d8';
 const MUTED = '#8a879b';
 
-// Todo se cuenta en pasos: un paso son PASO cuadros iguales (5 a 30 fps = un salto cada 0.167 s,
-// lo que medimos en los videos del trend).
-export const PASO = 5;
-const INTRO = 5; // la primera foto crece desde un marco sobre papel
-const OUTRO = 5; // el último cuadro se encoge sobre papel
-const CIERRE = 7; // tarjeta Bruuk
-const ZOOM_ENTRADA = 1.9; // la foto nueva entra así de cerrada y se abre hasta 1
-const VELOS = [0.8, 0.55, 0.3, 0.1]; // entra sobreexpuesta y se asienta en unos pasos
+// Un salto dura 4.5 cuadros (alterna 4 y 5 a 30 fps): lo que medimos en los videos del trend.
+const CUADROS_POR_SALTO = 4.5;
+const INICIO = 4; // la primera foto completa
+const ZOOM = 8; // saltos que tarda la cámara en alejarse
+const PAUSA = 1; // salto quieto con la foto completa
+const POR_FOTO = ZOOM + PAUSA;
+const PAUSA_FINAL = 2;
+const CIERRE = 8; // tarjeta Bruuk
+const ESCALA_FINAL = 0.62; // el último cuadro queda así sobre papel
 
-export const segundosDePasos = (pasos: number) => (pasos * PASO) / FPS;
-export const duracionRecap = (fotos: number, pasosPorFoto: number) =>
-  fotos ? segundosDePasos(INTRO + fotos * pasosPorFoto + OUTRO + CIERRE) : 0;
+const totalSaltos = (fotos: number) => INICIO + (fotos - 1) * POR_FOTO + ZOOM + PAUSA_FINAL + CIERRE;
+export const duracionRecap = (fotos: number) => (fotos ? (totalSaltos(fotos) * CUADROS_POR_SALTO) / FPS : 0);
 
 export type RecapOpciones = {
-  pasosPorFoto: number;
   textoIzq: string;
   textoDer: string;
-  grano: boolean;
   semilla: number;
   logo: CanvasImageSource | null;
 };
@@ -37,10 +36,9 @@ export type RecapOpciones = {
 type Lienzo = HTMLCanvasElement | OffscreenCanvas;
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Foto = ImageBitmap | HTMLImageElement | HTMLCanvasElement;
+type Ranura = { x: number; y: number; s: number }; // esquina superior izquierda (px) y escala
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -67,152 +65,86 @@ function ctxDe(lienzo: Lienzo) {
 const tamanoDe = (foto: Foto) =>
   'naturalWidth' in foto ? { w: foto.naturalWidth, h: foto.naturalHeight } : { w: foto.width, h: foto.height };
 
-// Como object-fit: cover, con un zoom extra hacia un punto de la foto (fx, fy de 0 a 1).
-// Mientras más zoom, más se acerca al punto; en zoom 1 queda centrada.
-function dibujarCover(ctx: Ctx, foto: Foto, x: number, y: number, w: number, h: number, zoom: number, fx = 0.5, fy = 0.5) {
-  const { w: iw, h: ih } = tamanoDe(foto);
-  const escala = Math.max(w / iw, h / ih) * zoom;
+// Como object-fit: cover dentro del rect (x, y, w, h).
+function dibujarCover(ctx: Ctx, foto: Foto | Lienzo, x: number, y: number, w: number, h: number) {
+  const { w: iw, h: ih } = tamanoDe(foto as Foto);
+  const escala = Math.max(w / iw, h / ih);
   const sw = w / escala;
   const sh = h / escala;
-  const acercar = clamp((zoom - 1) / (ZOOM_ENTRADA - 1));
-  const cx = clamp(lerp(0.5, fx, acercar) * iw, sw / 2, iw - sw / 2);
-  const cy = clamp(lerp(0.5, fy, acercar) * ih, sh / 2, ih - sh / 2);
-  ctx.drawImage(foto, cx - sw / 2, cy - sh / 2, sw, sh, x, y, w, h);
+  ctx.drawImage(foto, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
 }
 
-// Hacia dónde se va cada recuadro: esquinas y orillas de arriba/abajo (a media altura va el texto).
-const DESTINOS = [
-  [0.2, 0.22], [0.8, 0.22], [0.2, 0.78], [0.8, 0.78],
-  [0.5, 0.2], [0.5, 0.8], [0.34, 0.26], [0.66, 0.74], [0.66, 0.26], [0.34, 0.74],
-] as const;
+// Cuánto se ha alejado la cámara en el salto k (0…ZOOM-1): casi parejo, con un final suave.
+function avance(k: number) {
+  const u = clamp((k + 1) / ZOOM);
+  return 0.5 * u + 0.5 * (1 - (1 - u) ** 2);
+}
 
-type Recuadro = { cx: number; cy: number; escala: number; dx: number; dy: number; fx: number; fy: number };
+// La cámara: cuando e = 0 la ranura llena la pantalla; cuando e = 1 el cuadro se ve completo.
+// Es un zoom alrededor del punto fijo P = R / (1 − s), así la ranura cae exacta en su lugar.
+function camara(r: Ranura, e: number) {
+  const z = r.s ** -(1 - e);
+  const px = r.x / (1 - r.s);
+  const py = r.y / (1 - r.s);
+  const fondo = { x: px * (1 - z), y: py * (1 - z), w: ANCHO * z, h: ALTO * z };
+  const ranura = { x: px + (r.x - px) * z, y: py + (r.y - py) * z, w: ANCHO * r.s * z, h: ALTO * r.s * z };
+  return { fondo, ranura };
+}
 
 export class RecapRenderer {
   private readonly ctx: Ctx;
   private readonly fotos: Foto[];
   private readonly op: RecapOpciones;
-  private readonly recuadros: Recuadro[];
-  private readonly finSegmento: number[];
-  private snap: Lienzo;
+  private readonly ranuras: Ranura[];
+  private readonly ranuraFinal: Ranura;
+  private comp: Lienzo; // comp_{compIndex}: la foto con toda la cadena de miniaturas horneada
   private tmp: Lienzo;
-  private snapIndex = -1;
-  private grano: CanvasPattern | null = null;
-  readonly duracion: number;
-  readonly totalPasos: number;
+  private compIndex = -1;
   readonly totalCuadros: number;
+  readonly duracion: number;
 
   constructor(ctx: Ctx, fotos: Foto[], opciones: RecapOpciones) {
     this.ctx = ctx;
     this.fotos = fotos;
     this.op = opciones;
-    this.snap = crearLienzo(ANCHO, ALTO);
+    this.comp = crearLienzo(ANCHO, ALTO);
     this.tmp = crearLienzo(ANCHO, ALTO);
 
+    // Miniaturas de tamaño y lugar distintos, sin repetir esquina dos veces seguidas.
     const azar = mulberry32(opciones.semilla);
-    let previo = -1;
-    this.recuadros = fotos.map(() => {
-      let i = Math.floor(azar() * DESTINOS.length);
-      if (i === previo) i = (i + 1 + Math.floor(azar() * (DESTINOS.length - 1))) % DESTINOS.length;
-      previo = i;
-      const angulo = azar() * Math.PI * 2;
-      return {
-        cx: DESTINOS[i][0] + (azar() - 0.5) * 0.06,
-        cy: DESTINOS[i][1] + (azar() - 0.5) * 0.06,
-        escala: 0.2 + azar() * 0.1,
-        dx: Math.cos(angulo) * 0.03,
-        dy: Math.sin(angulo) * 0.03,
-        // A dónde apunta el zoom de entrada: casi siempre a la mitad de arriba (cielo, caras, letreros).
-        fx: 0.3 + azar() * 0.4,
-        fy: 0.25 + azar() * 0.3,
-      };
+    const margen = 0.04;
+    let esquinaPrevia = -1;
+    this.ranuras = fotos.map(() => {
+      const s = 0.2 + azar() * 0.3;
+      let esquina = Math.floor(azar() * 4);
+      if (esquina === esquinaPrevia) esquina = (esquina + 1 + Math.floor(azar() * 3)) % 4;
+      esquinaPrevia = esquina;
+      const libreX = 1 - s - margen * 2;
+      const libreY = 1 - s - margen * 2;
+      // Cada esquina ocupa su mitad del espacio libre; dentro de ella la posición es al azar.
+      const fx = (esquina % 2 === 0 ? 0 : 0.5) + azar() * 0.5;
+      const fy = (esquina < 2 ? 0 : 0.5) + azar() * 0.5;
+      return { x: (margen + fx * libreX) * ANCHO, y: (margen + fy * libreY) * ALTO, s };
     });
+    this.ranuraFinal = { x: ((1 - ESCALA_FINAL) / 2) * ANCHO, y: ((1 - ESCALA_FINAL) / 2) * ALTO, s: ESCALA_FINAL };
 
-    let pasos = 0;
-    this.finSegmento = fotos.map((_, i) => (pasos += opciones.pasosPorFoto + (i === 0 ? INTRO : 0)));
-    this.totalPasos = pasos + OUTRO + CIERRE;
-    this.totalCuadros = this.totalPasos * PASO;
-    this.duracion = segundosDePasos(this.totalPasos);
-    if (opciones.grano) this.grano = this.crearGrano();
+    this.totalCuadros = Math.ceil(totalSaltos(fotos.length) * CUADROS_POR_SALTO);
+    this.duracion = this.totalCuadros / FPS;
   }
 
-  private crearGrano() {
-    const lado = 256;
-    const lienzo = crearLienzo(lado, lado);
-    const c = ctxDe(lienzo);
-    const datos = c.createImageData(lado, lado);
-    const azar = mulberry32(7);
-    for (let i = 0; i < datos.data.length; i += 4) {
-      const v = Math.floor(azar() * 255);
-      datos.data[i] = v;
-      datos.data[i + 1] = v;
-      datos.data[i + 2] = v;
-      datos.data[i + 3] = 255;
-    }
-    c.putImageData(datos, 0, 0);
-    return this.ctx.createPattern(lienzo, 'repeat');
-  }
-
-  private inicioSegmento(i: number) {
-    return i === 0 ? 0 : this.finSegmento[i - 1];
-  }
-
-  // Fondo y recuadro del segmento i en su paso local k (sin texto ni grano).
-  private dibujarBase(ctx: Ctx, i: number, k: number, anterior: Lienzo | null) {
-    const foto = this.fotos[i];
-    const r = this.recuadros[i];
-    const largo = this.finSegmento[i] - this.inicioSegmento(i);
-
-    if (i === 0) {
-      // La primera foto aparece enmarcada sobre papel y crece a saltos hasta llenar el cuadro.
-      ctx.fillStyle = PAPEL;
-      ctx.fillRect(0, 0, ANCHO, ALTO);
-      const escala = lerp(0.6, 1, easeOut(clamp(k / (INTRO - 1))));
-      const zoom = lerp(1.35, 1, clamp(k / (largo - 1)));
-      const w = ANCHO * escala;
-      const h = ALTO * escala;
-      dibujarCover(ctx, foto, (ANCHO - w) / 2, (ALTO - h) / 2, w, h, zoom, r.fx, r.fy);
-      return;
-    }
-
-    // La foto nueva entra cerrada sobre un punto y se abre paso a paso hasta verse completa.
-    const zoom = lerp(ZOOM_ENTRADA, 1, clamp(k / (largo - 1)));
-    dibujarCover(ctx, foto, 0, 0, ANCHO, ALTO, zoom, r.fx, r.fy);
-    const velo = VELOS[k] ?? 0;
-    if (velo > 0) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${velo})`;
-      ctx.fillRect(0, 0, ANCHO, ALTO);
-    }
-    if (!anterior) return;
-
-    // El cuadro anterior se encoge a saltos hasta su orilla y luego sigue achicándose poco a poco.
-    const encoge = Math.max(2, Math.min(6, Math.round(largo * 0.7)));
-    const p = easeOut(clamp((k + 1) / encoge));
-    const q = clamp((k + 1 - encoge) / Math.max(1, largo - encoge));
-    const escala = lerp(1, r.escala, p) * (1 - 0.15 * q);
-    const w = ANCHO * escala;
-    const h = ALTO * escala;
-    const cx = lerp(0.5, r.cx + r.dx * q, p) * ANCHO;
-    const cy = lerp(0.5, r.cy + r.dy * q, p) * ALTO;
-
-    ctx.save();
-    ctx.shadowColor = `rgba(0, 0, 0, ${0.22 * p})`;
-    ctx.shadowBlur = 20 * p;
-    ctx.shadowOffsetY = 4 * p;
-    ctx.drawImage(anterior, cx - w / 2, cy - h / 2, w, h);
-    ctx.restore();
-  }
-
-  // Deja en `snap` el último cuadro del segmento k (para usarlo como recuadro del k+1).
-  private asegurarSnapshot(k: number) {
-    if (this.snapIndex > k) this.snapIndex = -1;
-    while (this.snapIndex < k) {
-      const i = this.snapIndex + 1;
-      // El último paso que se vio en pantalla: así el recuadro es exactamente ese cuadro.
-      const largo = this.finSegmento[i] - this.inicioSegmento(i);
-      this.dibujarBase(ctxDe(this.tmp), i, largo - 1, i > 0 ? this.snap : null);
-      [this.snap, this.tmp] = [this.tmp, this.snap];
-      this.snapIndex = i;
+  // Deja en `comp` el cuadro horneado de la foto i (foto i con comp_{i-1} en su miniatura).
+  private asegurarComp(i: number) {
+    if (this.compIndex > i) this.compIndex = -1;
+    while (this.compIndex < i) {
+      const j = this.compIndex + 1;
+      const c = ctxDe(this.tmp);
+      dibujarCover(c, this.fotos[j], 0, 0, ANCHO, ALTO);
+      if (j > 0) {
+        const r = this.ranuras[j];
+        c.drawImage(this.comp, r.x, r.y, ANCHO * r.s, ALTO * r.s);
+      }
+      [this.comp, this.tmp] = [this.tmp, this.comp];
+      this.compIndex = j;
     }
   }
 
@@ -221,12 +153,11 @@ export class RecapRenderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.font = `500 ${Math.round(ALTO * 0.062)}px "DM Sans", sans-serif`;
+    ctx.font = `400 ${Math.round(ALTO * 0.062)}px "DM Sans", sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
-    ctx.shadowColor = 'rgba(0, 0, 0, .45)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 2;
+    ctx.shadowColor = 'rgba(0, 0, 0, .35)';
+    ctx.shadowBlur = 14;
     const y = ALTO * 0.5;
     if (this.op.textoIzq.trim()) {
       ctx.textAlign = 'left';
@@ -236,19 +167,6 @@ export class RecapRenderer {
       ctx.textAlign = 'right';
       ctx.fillText(this.op.textoDer.trim(), ANCHO * 0.945, y);
     }
-    ctx.restore();
-  }
-
-  private dibujarGrano(cuadro: number) {
-    if (!this.grano) return;
-    const ctx = this.ctx;
-    const azar = mulberry32(cuadro * 9973 + 1);
-    ctx.save();
-    ctx.globalAlpha = 0.09;
-    ctx.globalCompositeOperation = 'overlay';
-    ctx.translate(Math.floor(azar() * 256), Math.floor(azar() * 256));
-    ctx.fillStyle = this.grano;
-    ctx.fillRect(-256, -256, ANCHO + 256, ALTO + 256);
     ctx.restore();
   }
 
@@ -275,42 +193,48 @@ export class RecapRenderer {
 
   // Dibuja el cuadro n. Es rápido si se avanza en orden; al regresar, reconstruye desde el inicio.
   dibujar(cuadro: number) {
-    const paso = Math.floor(cuadro / PASO); // entre saltos los cuadros se repiten (sólo cambia el grano)
+    const salto = Math.floor(cuadro / CUADROS_POR_SALTO); // entre saltos los cuadros se repiten
     const ctx = this.ctx;
     const n = this.fotos.length;
-    const finFotos = this.finSegmento[n - 1];
+    const finFotos = INICIO + (n - 1) * POR_FOTO;
 
-    if (paso >= finFotos + OUTRO) {
-      this.dibujarCierre();
+    if (salto < INICIO) {
+      dibujarCover(ctx, this.fotos[0], 0, 0, ANCHO, ALTO);
+      this.dibujarTexto(1);
       return;
     }
 
-    if (paso >= finFotos) {
-      // Outro: el cuadro completo se encoge a saltos sobre papel y el texto se despide.
-      this.asegurarSnapshot(n - 1);
-      const k = paso - finFotos;
-      const escala = lerp(1, 0.58, easeOut(clamp((k + 1) / (OUTRO - 1))));
-      const w = ANCHO * escala;
-      const h = ALTO * escala;
+    if (salto < finFotos) {
+      // La cámara se aleja de la foto i-1 hasta ver completa la foto i.
+      const i = 1 + Math.floor((salto - INICIO) / POR_FOTO);
+      const k = (salto - INICIO) % POR_FOTO;
+      this.asegurarComp(i - 1);
+      const { fondo, ranura } = camara(this.ranuras[i], k < ZOOM ? avance(k) : 1);
+      dibujarCover(ctx, this.fotos[i], fondo.x, fondo.y, fondo.w, fondo.h);
+      ctx.drawImage(this.comp, ranura.x, ranura.y, ranura.w, ranura.h);
+      this.dibujarTexto(1);
+      return;
+    }
+
+    const k = salto - finFotos;
+    if (k < ZOOM + PAUSA_FINAL) {
+      // Final: la misma cámara se aleja hasta dejar todo el recap en un marco sobre papel.
+      this.asegurarComp(n - 1);
+      const e = k < ZOOM ? avance(k) : 1;
+      const { fondo, ranura } = camara(this.ranuraFinal, e);
       ctx.fillStyle = PAPEL;
-      ctx.fillRect(0, 0, ANCHO, ALTO);
-      ctx.drawImage(this.snap, (ANCHO - w) / 2, (ALTO - h) / 2, w, h);
-      this.dibujarTexto(1 - (k + 1) / OUTRO);
-      this.dibujarGrano(cuadro);
+      ctx.fillRect(fondo.x, fondo.y, fondo.w, fondo.h);
+      ctx.drawImage(this.comp, ranura.x, ranura.y, ranura.w, ranura.h);
+      this.dibujarTexto(1 - e);
       return;
     }
 
-    let i = 0;
-    while (i < n - 1 && paso >= this.finSegmento[i]) i++;
-    if (i > 0) this.asegurarSnapshot(i - 1);
-    this.dibujarBase(ctx, i, paso - this.inicioSegmento(i), i > 0 ? this.snap : null);
-    this.dibujarTexto(i === 0 && paso < 2 ? 0 : 1);
-    this.dibujarGrano(cuadro);
+    this.dibujarCierre();
   }
 }
 
 export async function prepararFuentes() {
   await Promise.all(
-    ['500 67px "DM Sans"', '800 44px Outfit'].map((font) => document.fonts?.load(font).catch(() => undefined)),
+    ['400 67px "DM Sans"', '800 44px Outfit'].map((font) => document.fonts?.load(font).catch(() => undefined)),
   );
 }

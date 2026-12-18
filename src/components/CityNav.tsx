@@ -1,9 +1,9 @@
-import { CalendarDays, Film, LogOut } from 'lucide-react';
+import { Film, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BruukLogo } from './BruukLogo';
 import { BruukSelect } from './BruukSelect';
-import { IS_APP_MODE } from '../lib/appMode';
+import { IS_APP_MODE, MENU_APP } from '../lib/appMode';
 import { useAppSession } from '../lib/appSession';
 import { useRecommendationTransition } from './RecommendationTransition';
 import './CityNav.css';
@@ -13,13 +13,14 @@ type CitySection = 'spots' | 'rack' | 'planes';
 export function CityNav({ active, trailing }: { active?: CitySection; trailing?: ReactNode }) {
   const transitionTo = useRecommendationTransition();
   const session = useAppSession();
-  // En el modo app las categorías están en el menú inferior; arriba sólo queda Eventos.
-  if (IS_APP_MODE && active) {
+  // Con el menú de app (app instalada y navegador) las secciones están abajo; arriba queda el recap.
+  if (MENU_APP && active) {
     return (
       <header className="city-nav is-feed-nav is-app-nav">
-        <Link className="city-nav-logo" to="/guadalajara/spots" aria-label="Inicio"><BruukLogo width={104} /></Link>
+        {/* En la web el logo regresa a la landing; en la app instalada, al feed */}
+        <Link className="city-nav-logo" to={IS_APP_MODE ? '/guadalajara/spots' : '/'} aria-label="Inicio"><BruukLogo width={104} /></Link>
         <div className="city-nav-app-actions">
-          <Link className="city-nav-change city-nav-events" to="/guadalajara/eventos"><CalendarDays size={16} strokeWidth={2.2} aria-hidden="true" /> EVENTOS</Link>
+          <Link className="city-nav-change city-nav-events" to="/recap"><Film size={16} strokeWidth={2.2} aria-hidden="true" /> RECAP 2026</Link>
           {session && (
             <button type="button" className="city-nav-change city-nav-signout" onClick={() => void session.signOut()} aria-label={`Cerrar sesión (${session.email ?? 'cuenta'})`}>
               <LogOut size={16} strokeWidth={2.2} aria-hidden="true" />

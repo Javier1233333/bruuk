@@ -104,7 +104,7 @@
   z-index: 100;
   pointer-events: auto;
   width: 90%;
-  max-width: 480px;
+  max-width: 620px;
 }
 
 .category-filters-inner {
@@ -510,7 +510,7 @@
 }
 
 @media (min-width: 481px) and (max-width: 760px) {
-  .category-filters-floating { width: min(92%, 520px); }
+  .category-filters-floating { width: min(94%, 620px); }
   .filter-btn-floating { padding-inline: 10px; font-size: .68rem; }
   .intro-card-overlay { padding: 1.8rem; }
 }
@@ -809,15 +809,19 @@
 .sunset-intro-card .spots-eyebrow { color: #ff9a5c; }
 .sunset-intro-card .spots-subtitle { margin-top: 10px; font-size: 1rem; }
 
-/* Con Atardeceres son 5 botones: en celular se compactan para que quepan sin desbordar */
+/* Con Vintage y Atardeceres son 6 botones: en celular cada uno mide lo que su texto,
+   sin íconos, y si aun así no caben (pantallas muy angostas) la barra se desliza. */
+.filter-btn-vintage { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
 @media (max-width: 480px) {
-  .filter-btn-floating { min-width: 0; padding-inline: 4px; letter-spacing: 0; }
-  .filter-btn-sunset svg { display: none; }
+  .category-filters-inner { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .category-filters-inner::-webkit-scrollbar { display: none; }
+  .filter-btn-floating { flex: 1 0 auto; min-width: 0; padding-inline: 5px; letter-spacing: 0; }
+  .filter-btn-sunset, .filter-btn-vintage { flex: 1 0 auto; }
+  .filter-btn-sunset svg, .filter-btn-vintage svg { display: none; }
 }
 
 @media (max-width: 360px) {
   .filter-btn-floating { font-size: 0.58rem; padding-inline: 3px; }
-  .filter-btn-sunset { flex: 1.7; }
 }
 
 /* Explorar por zona: selector bajo los filtros de categoría */

@@ -51,6 +51,7 @@ export function PrivacyPage() {
             <li><strong>Información de registro:</strong> Correo electrónico que utilizas para crear tu cuenta y confirmar invitaciones.</li>
             <li><strong>Perfil básico:</strong> Nombre o alias opcional para que otros asistentes te reconozcan en las listas de eventos.</li>
             <li><strong>Spots de la comunidad:</strong> Nombre del lugar, ciudad, ubicación o enlace, motivo de la recomendación y correo de contacto.</li>
+            <li><strong>Registro a clubes:</strong> Si te inscribes a un club (como el club de cine), recopilamos tu nombre, apellido, edad, WhatsApp, usuario de Instagram y tu comentario. Usamos el WhatsApp para avisarte de las fechas y el Instagram solo para verificar que eres una persona real.</li>
           </ul>
 
           <h2 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 900, textTransform: 'uppercase', fontSize: '1.3rem', marginTop: '2rem', marginBottom: '1rem', borderBottom: '2px solid #000', paddingBottom: '0.3rem' }}>
@@ -72,7 +73,7 @@ export function PrivacyPage() {
           </h2>
           <p>
             Protegemos los registros enviados desde nuestros formularios mediante
-            servicios de infraestructura con controles de acceso y seguridad. Las recomendaciones de spots se envían a un chat privado de Telegram del equipo de Bruuk y sus credenciales permanecen únicamente en el servidor.
+            servicios de infraestructura con controles de acceso y seguridad. Las recomendaciones de spots se envían a un chat privado de Telegram del equipo de Bruuk; los registros a clubes llegan a ese mismo tipo de chat privado y a una hoja de cálculo interna del equipo. Las credenciales permanecen únicamente en el servidor.
           </p>
 
           <h2 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 900, textTransform: 'uppercase', fontSize: '1.3rem', marginTop: '2rem', marginBottom: '1rem', borderBottom: '2px solid #000', paddingBottom: '0.3rem' }}>

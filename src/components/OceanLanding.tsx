@@ -6,6 +6,7 @@ import {
   ChevronUp,
   Flame,
   MapPin,
+  Shirt,
   Sunset,
 } from 'lucide-react';
 import { BruukLogo } from './BruukLogo';
@@ -18,8 +19,9 @@ import { ZoneGuideCard } from './ZoneGuideCard';
 import { FeedLoginWall } from './FeedLoginWall';
 import { FREE_SPOTS, isFeedLocked } from '../lib/appSession';
 import { useSpots } from '../lib/useSpots';
+import { useRackPlaces, type RackPlace } from '../rack/useRackPlaces';
 import { SUNSET_IDS, useSunsetSpots } from '../lib/sunsets';
-import { IS_APP_MODE } from '../lib/appMode';
+import { MENU_APP } from '../lib/appMode';
 import { spotZone, type ZoneId } from '../lib/zones';
 import { useZones, zoneFromParam } from '../lib/useZones';
 import './OceanLanding.css';
@@ -51,7 +53,23 @@ const shuffleArray = <T,>(array: T[]): T[] => {
 };
 
 // Atardeceres es una sección aparte: sus lugares no entran a Todos ni a las demás categorías.
-type CategoryFilter = 'todos' | 'cafes' | 'restaurantes' | 'bares' | 'atardeceres';
+type CategoryFilter = 'todos' | 'cafes' | 'restaurantes' | 'bares' | 'vintage' | 'atardeceres';
+
+// Los lugares de Rack (vintage, tianguis, vinilos) viven en el feed principal desde que Rack
+// volvió a ser la tienda de Javi. Se adaptan a la forma de un spot.
+const RACK_TIPO: Record<string, string> = { 'Rack recomienda': 'Vintage', Tianguis: 'Tianguis', 'Vinilos y antigüedades': 'Vinilos y antigüedades' };
+const rackComoSpot = (place: RackPlace): Spot => ({
+  id: place.id,
+  name: place.name,
+  type: RACK_TIPO[place.category] ?? 'Vintage',
+  description: place.description,
+  imageUrl: place.imageUrl ?? '',
+  colorAccent: '#64d23c',
+  mapsLink: place.mapsLink,
+  city: 'guadalajara',
+  zone: place.zone,
+});
+const esVintage = (type: string) => /^(vintage|tianguis|vinilos)/i.test(type);
 
 type Slide = Spot | { id: string; wall: true } | { id: string; hotspots: true } | { id: string; guide: true };
 
@@ -59,7 +77,9 @@ export function OceanLanding() {
   const { city: urlCity } = useParams();
   const activeCity = 'guadalajara';
 
-  const allSpots = useSpots();
+  const soloSpots = useSpots();
+  const rackPlaces = useRackPlaces();
+  const allSpots = useMemo(() => [...(soloSpots as Spot[]), ...rackPlaces.map(rackComoSpot)], [soloSpots, rackPlaces]);
   const sunsetSpots = useSunsetSpots();
   // Enlace compartido (?spot=): ese spot va primero; si es un atardecer, abre en su sección
   const [searchParams, setSearchParams] = useSearchParams();
@@ -76,7 +96,9 @@ export function OceanLanding() {
       next.delete('spot');
       return next;
     }, { replace: true });
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(() => (sharedSpotId && SUNSET_IDS.has(sharedSpotId) ? 'atardeceres' : 'todos'));
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(() => (
+    sharedSpotId && SUNSET_IDS.has(sharedSpotId) ? 'atardeceres' : searchParams.get('cat') === 'vintage' ? 'vintage' : 'todos'
+  ));
   // Hotspots de la semana: abren el feed en su orden; el resto va al azar
   const hotspots = useMemo(
     () => (allSpots as Spot[]).filter((spot) => spot.city === activeCity && spot.hotspot).sort((a, b) => a.hotspot! - b.hotspot!),
@@ -99,6 +121,7 @@ export function OceanLanding() {
   // Categorize spots for filtering
   const getCategoryGroup = (type: string): CategoryFilter => {
     const t = type.toLowerCase();
+    if (esVintage(t)) return 'vintage';
     if (t.startsWith('café') || t.startsWith('cafe') || t.startsWith('cafetería') || t.startsWith('panader')) return 'cafes';
     if (t.startsWith('restaurante') || t.startsWith('maris') || t.startsWith('pizz') || t.startsWith('bagel') || t.startsWith('sandwich') || t.startsWith('pollería') || t.startsWith('hamburgues')) return 'restaurantes';
     if (t.startsWith('bar') || t.startsWith('rooftop bar') || t.startsWith('club') || t.startsWith('disco') || t.startsWith('coctel') || t.startsWith('cervec')) return 'bares';
@@ -116,6 +139,7 @@ export function OceanLanding() {
     if (activeCategory === 'cafes') return cat === 'cafes';
     if (activeCategory === 'bares') return cat === 'bares';
     if (activeCategory === 'restaurantes') return cat === 'restaurantes';
+    if (activeCategory === 'vintage') return cat === 'vintage';
     return true;
   });
   // Con zona: sólo sus lugares, y primero el top curado de la zona en su orden.
@@ -212,6 +236,12 @@ export function OceanLanding() {
             Bares
           </button>
           <button
+            className={`filter-btn-floating filter-btn-vintage ${activeCategory === 'vintage' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('vintage')}
+          >
+            <Shirt size={13} strokeWidth={2.6} aria-hidden="true" /> Vintage
+          </button>
+          <button
             className={`filter-btn-floating filter-btn-sunset ${activeCategory === 'atardeceres' ? 'active' : ''}`}
             onClick={() => setActiveCategory('atardeceres')}
           >
@@ -253,7 +283,7 @@ export function OceanLanding() {
         </section>}
 
         {/* Slide 0: Immersive Intro (en la app se abre directo en los spots) */}
-        {!IS_APP_MODE && activeCategory !== 'atardeceres' && <section className="tiktok-slide intro-slide">
+        {!MENU_APP && activeCategory !== 'atardeceres' && <section className="tiktok-slide intro-slide">
           <div className="intro-card-overlay">
             <span className="spots-eyebrow" style={{ textTransform: 'uppercase', letterSpacing: '2px' }}>
               Guadalajara
