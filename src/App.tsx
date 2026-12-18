@@ -100,7 +100,7 @@ function App() {
               Bruuk es una guía de Guadalajara hecha por personas: lugares reales para salir, una ruleta para decidir a dónde ir y clubes para conocer gente en persona.
             </p>
             <div className="hero-actions animate-fade-in delay-2">
-              <button className="btn btn-primary btn-mega" onClick={() => transitionTo('/guadalajara')}>
+              <button className="btn btn-primary btn-mega" onClick={() => transitionTo('/guadalajara/spots')}>
                 <Compass size={22} strokeWidth={2.5} />
                 EXPLORAR GUADALAJARA <ArrowRight size={20} strokeWidth={3} />
               </button>
@@ -146,7 +146,7 @@ function App() {
                 </button>
                 <button
                   className="bruuk-explainer-cta"
-                  onClick={() => transitionTo('/guadalajara')}
+                  onClick={() => transitionTo('/guadalajara/spots')}
                 >
                   EXPLORAR GUADALAJARA <ArrowRight size={20} strokeWidth={3} />
                 </button>
@@ -230,7 +230,7 @@ function App() {
               </p>
             </div>
             <div className="cities-buttons">
-              <button className="city-map-btn btn-guadalajara" onClick={() => transitionTo('/guadalajara')}>
+              <button className="city-map-btn btn-guadalajara" onClick={() => transitionTo('/guadalajara/spots')}>
                 <span>GUADALAJARA</span>
                 <ArrowRight size={22} strokeWidth={3} />
               </button>
@@ -387,7 +387,7 @@ function App() {
                 <h2 className="glitch-hover">EXPLORA LA CIUDAD</h2>
                 <p>Descubre una selección curada de spots, tiendas, antigüedades y tianguis. Sal a la calle hoy.</p>
                 <div className="newsletter-form" style={{ justifyContent: 'center', gap: '1.2rem', flexWrap: 'wrap' }}>
-                  <button className="btn btn-primary" onClick={() => transitionTo('/guadalajara')}>
+                  <button className="btn btn-primary" onClick={() => transitionTo('/guadalajara/spots')}>
                     EXPLORAR GUADALAJARA <ArrowRight size={20} strokeWidth={3} />
                   </button>
                 </div>
