@@ -24,6 +24,7 @@
 .club-cinta { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-around; gap: 10px; height: 34px; padding: 8px 10px; background: #0b0a12; }
 .club-cinta i { flex: 1; max-width: 26px; background: var(--club-acento); border-radius: 3px; opacity: .85; }
 
+.club-info { padding: 0; }
 .club-descripcion { margin: 0; color: #d7d4e6; font-size: 1.04rem; line-height: 1.55; }
 .club-subtitulo { margin: 22px 0 10px; color: #b8affe; font: 800 .7rem 'Outfit', sans-serif; letter-spacing: .16em; }
 .club-pasos { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.16); }

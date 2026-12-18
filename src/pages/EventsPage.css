@@ -32,7 +32,7 @@
 }
 
 .events-nav-titulo { color: #b8affe; font: 800 .62rem 'Outfit', sans-serif; letter-spacing: .16em; }
-.events-bloque { margin-top: 30px; }
+.events-bloque { margin-top: 30px; padding: 0; }
 .events-subtitulo { margin: 0 0 12px; color: #b8affe; font: 800 .7rem 'Outfit', sans-serif; letter-spacing: .16em; }
 .events-top .events-subtitulo { margin: 0; }
 .events-bloque .events-top { margin-bottom: 4px; }
