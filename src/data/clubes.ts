@@ -1,7 +1,7 @@
 /* ============================================================
    Clubes de Bruuk (Eventos y clubes). Los usa la página y
    /api/event-join para validar el registro.
-   ⚠️ Datos de ejemplo: confirma cuándo, dónde, cupo y costo
+   ⚠️ Datos de ejemplo: confirma cuándo, dónde y costo
    antes de anunciarlo. Cambiarlos aquí actualiza todo el sitio.
    ============================================================ */
 
@@ -18,7 +18,6 @@ export type Club = {
   comoFunciona: { titulo: string; texto: string }[];
   cuando: string;
   donde: string;
-  cupo: number;
   costo: string;
   estado: ClubEstado;
   // Pregunta del comentario del registro
@@ -43,7 +42,6 @@ export const CLUBES: Club[] = [
     // ⚠️ Por confirmar
     cuando: 'Una vez al mes',
     donde: 'Sede por anunciar · GDL',
-    cupo: 20,
     costo: 'Gratis',
     estado: 'abierto',
     pregunta: '¿Por qué crees que un club de cine es buena idea? ¿Alguna sugerencia o película?',

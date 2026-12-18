@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, MapPin, Send, Ticket, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Check, MapPin, Send, Ticket } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { BruukLogo } from '../components/BruukLogo';
 import {
@@ -78,7 +78,6 @@ export default function ClubPage() {
   const datos = [
     { icon: CalendarDays, texto: club.cuando },
     { icon: MapPin, texto: club.donde },
-    { icon: Users, texto: `${club.cupo} lugares` },
     { icon: Ticket, texto: club.costo },
   ];
 

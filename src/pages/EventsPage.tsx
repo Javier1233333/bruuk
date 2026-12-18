@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Bell, CalendarDays, Clapperboard, MapPin, Users } from 'lucide-react';
+import { ArrowRight, Bell, CalendarDays, Clapperboard, MapPin, Ticket, Users } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { BruukLogo } from '../components/BruukLogo';
 import { RegistrationModal } from '../components/RegistrationModal';
@@ -46,7 +46,7 @@ export default function EventsPage() {
                 <span className="events-club-datos">
                   <span><CalendarDays size={14} aria-hidden="true" /> {club.cuando}</span>
                   <span><MapPin size={14} aria-hidden="true" /> {club.donde}</span>
-                  <span><Users size={14} aria-hidden="true" /> {club.cupo} lugares · {club.costo}</span>
+                  <span><Ticket size={14} aria-hidden="true" /> {club.costo}</span>
                 </span>
                 <span className="events-club-cta">{club.estado === 'abierto' ? 'QUIERO ENTRAR' : 'VER CLUB'} <ArrowRight size={18} aria-hidden="true" /></span>
               </Link>

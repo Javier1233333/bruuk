@@ -18,7 +18,7 @@
 .club-hero h1 { margin: 4px 0 0; font: 900 clamp(3.4rem, 16vw, 7rem)/.84 'Outfit', sans-serif; letter-spacing: -.06em; }
 .club-hero h1 em { color: #f7f6ff; font-style: normal; text-shadow: 4px 4px 0 #0b0a12; }
 .club-lema { max-width: 30ch; margin: 0; font: 700 clamp(1.05rem, 4vw, 1.35rem)/1.25 'Outfit', sans-serif; }
-.club-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.club-datos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
 .club-datos li { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 10px; background: #f7f6ff; border: 1.5px solid #0b0a12; font: 800 .78rem 'Outfit', sans-serif; letter-spacing: .02em; }
 .club-datos svg { flex: none; color: #6557d8; }
 .club-cinta { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-around; gap: 10px; height: 34px; padding: 8px 10px; background: #0b0a12; }
@@ -69,7 +69,7 @@
 @media (min-width: 760px) {
   .club-main { padding-top: 32px; }
   .club-hero { padding: 32px 32px 64px; }
-  .club-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .club-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .club-registro { padding: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
