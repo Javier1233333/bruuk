@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense, type ReactNode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
@@ -19,10 +19,7 @@ const PrivacyPage = lazy(() =>
     default: module.PrivacyPage,
   })),
 )
-const CityHomePage = lazy(() => import('./pages/CityHomePage'))
 const AuthLayout = lazy(() => import('./components/AuthLayout'))
-const AppAuthGate = lazy(() => import('./components/AppAuthGate'))
-const RequireLogin = lazy(() => import('./components/RequireLogin'))
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 const AuthActionPage = lazy(() => import('./pages/AuthActionPage').then((module) => ({ default: module.AuthActionPage })))
 const SpotsAdminPage = lazy(() => import('./admin/SpotsAdminPage').then((module) => ({ default: module.SpotsAdminPage })))
@@ -59,11 +56,6 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   })
 }
 
-// En el modo app todo pasa por el login; en el navegador no se carga Firebase Auth.
-function AppShellGate({ children }: { children: ReactNode }) {
-  return IS_APP_MODE ? <AppAuthGate>{children}</AppAuthGate> : <>{children}</>
-}
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
@@ -72,7 +64,6 @@ createRoot(document.getElementById('root')!).render(
         <ScrollToTop />
         <InstallAppPrompt />
         <Suspense fallback={routeFallback}>
-          <AppShellGate>
           <Routes>
           <Route path="/" element={isMuseumMicrosite ? <MuseumRoutePage /> : IS_APP_MODE ? <Navigate to="/guadalajara/spots" replace /> : <App />} />
           <Route path="/descubrir" element={<Navigate to="/guadalajara" replace />} />
@@ -107,21 +98,19 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/:city/rutas" element={<RoutesPage />} />
           <Route path="/:city/planes" element={<Navigate to="/guadalajara/senales" replace />} />
           <Route path="/:city/planes/:slug" element={<Navigate to="/guadalajara" replace />} />
-          {/* El feed, rutas, recap y clubes son libres en la web; lo demás pide iniciar sesión */}
-          <Route element={<RequireLogin />}>
-            <Route path="/sube-un-spot" element={<SubmitSpotPage />} />
-            <Route path="/radar/museo-cabanas-cafe-redescubrimiento" element={<RadarCabanasPage />} />
-            <Route path="/radar/maz-desayuno-cafe-zapopan" element={<RadarMazRoutePage />} />
-            <Route path="/guadalajara/ruta-museos" element={<MuseumRoutePage />} />
-            <Route path="/guadalajara/atardeceres" element={<SunsetPage />} />
-            <Route path="/:city/arma-tu-plan" element={<PlanBuilderPage />} />
-            <Route path="/:city/senales" element={<RadarPage />} />
-          </Route>
-          <Route path="/:city" element={<CityHomePage />} />
+          {/* Bruuk ya no pide cuenta: todo es libre. /login queda sólo para el panel de admin. */}
+          <Route path="/sube-un-spot" element={<SubmitSpotPage />} />
+          <Route path="/radar/museo-cabanas-cafe-redescubrimiento" element={<RadarCabanasPage />} />
+          <Route path="/radar/maz-desayuno-cafe-zapopan" element={<RadarMazRoutePage />} />
+          <Route path="/guadalajara/ruta-museos" element={<MuseumRoutePage />} />
+          <Route path="/guadalajara/atardeceres" element={<SunsetPage />} />
+          <Route path="/:city/arma-tu-plan" element={<PlanBuilderPage />} />
+          <Route path="/:city/senales" element={<RadarPage />} />
+          {/* Sin pantalla de secciones: entrar a la ciudad lleva directo al feed (CityHomePage queda sin ruta) */}
+          <Route path="/:city" element={<Navigate to="/guadalajara/spots" replace />} />
           </Routes>
           {IS_APP_MODE && <FirstRouteLoaded />}
           <AppTabBar />
-          </AppShellGate>
         </Suspense>
       </RecommendationTransitionProvider>
     </BrowserRouter>

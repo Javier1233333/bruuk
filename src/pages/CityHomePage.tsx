@@ -6,7 +6,6 @@ import { CURATED_ROUTES } from '../data/curatedRoutes';
 import { useSpots } from '../lib/useSpots';
 import { useRackPlaces } from '../rack/useRackPlaces';
 import { IS_APP_MODE } from '../lib/appMode';
-import { hasSignedIn } from '../lib/appSession';
 import { CuentaRegresiva } from '../recap/CuentaRegresiva';
 import './CityHomePage.css';
 
@@ -31,7 +30,6 @@ export default function CityHomePage() {
   if (IS_APP_MODE) return <Navigate to="/guadalajara/spots" replace />;
   const spotCount = (allSpots as Array<{ city: string }>).filter((spot) => spot.city === 'guadalajara').length;
   const rackCount = rackPlaces.length;
-  const signedIn = hasSignedIn();
   const sections: Section[] = [
     { to: '/guadalajara/spots', title: 'Comer y tomar', copy: 'Cafés, comida y bares elegidos a mano.', icon: Compass, meta: `${spotCount} lugares`, free: true },
     { to: '/guadalajara/spots?cat=vintage', title: 'Vintage y tianguis', copy: 'Ropa, objetos y mercados con historia.', icon: Store, meta: `${rackCount} lugares`, free: true },
@@ -64,8 +62,8 @@ export default function CityHomePage() {
         </Link>
 
         <nav className="city-menu-grid" aria-label="Secciones de Bruuk">
-          {sections.map(({ to, title, copy, icon: Icon, meta, free, open }) => {
-            const locked = !free && !open && !signedIn;
+          {sections.map(({ to, title, copy, icon: Icon, meta, free }) => {
+            const locked = false;
             return (
               <Link key={to} to={to} className={`city-menu-item ${free ? 'is-main' : ''}`}>
                 <span className="city-menu-icon"><Icon size={free ? 24 : 20} strokeWidth={1.9} aria-hidden="true" /></span>

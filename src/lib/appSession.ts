@@ -1,5 +1,4 @@
 import { createContext, useContext } from 'react';
-import { IS_APP_MODE } from './appMode';
 
 // Sesión del modo app. Vive aparte de AuthContext para que CityNav pueda
 // leerla sin meter Firebase en el bundle de la web.
@@ -36,4 +35,5 @@ export const hasSignedIn = () => {
 // En la web sin sesión el feed muestra 5 spots de prueba y luego pide iniciar sesión.
 // En la app o con sesión el feed es sólo de spots, sin anuncios.
 export const FREE_SPOTS = 5;
-export const isFeedLocked = () => !IS_APP_MODE && !hasSignedIn();
+// Bruuk ya no pide cuenta: el feed nunca se bloquea.
+export const isFeedLocked = () => false;
