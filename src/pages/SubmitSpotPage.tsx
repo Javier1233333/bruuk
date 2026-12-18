@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ClipboardPaste, LocateFixed, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { IS_APP_MODE } from '../lib/appMode';
+import { MENU_APP } from '../lib/appMode';
 import * as validator from 'email-validator';
 import { BruukLogo } from '../components/BruukLogo';
 import './SubmitSpotPage.css';
@@ -172,7 +172,7 @@ export function SubmitSpotPage() {
       <header className="submit-spot-nav">
         <Link to="/" aria-label="Ir al inicio"><BruukLogo width={96} /></Link>
         {/* En la app "Spot" es una pestaña: título en vez de "regresar" */}
-        {IS_APP_MODE ? <span className="app-screen-title">/ SUBE UN SPOT</span> : <>
+        {MENU_APP ? <span className="app-screen-title">/ SUBE UN SPOT</span> : <>
           <span>/ APORTA AL MAPA</span>
           <Link to="/"><ArrowLeft size={17} aria-hidden="true" /> REGRESAR</Link>
         </>}

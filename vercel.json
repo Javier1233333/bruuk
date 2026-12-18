@@ -60,6 +60,10 @@
       "destination": "/guadalajara/eventos/index.html"
     },
     {
+      "source": "/guadalajara/clubes/cine",
+      "destination": "/guadalajara/clubes/cine/index.html"
+    },
+    {
       "source": "/sube-un-spot",
       "destination": "/sube-un-spot/index.html"
     },

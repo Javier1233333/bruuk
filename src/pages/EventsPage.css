@@ -5,7 +5,7 @@
 .events-nav > a { line-height: 0; }
 .events-nav > a:last-child { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; line-height: 1; color: #f7f6ff; font: 800 .68rem 'Outfit', sans-serif; letter-spacing: .12em; text-decoration: none; }
 
-.events-main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 720px; margin: 0 auto; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+.events-main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 760px; margin: 0 auto; padding: 22px 16px 40px; }
 .events-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .events-kicker { color: #b8affe; font: 800 .64rem 'Outfit', sans-serif; letter-spacing: .16em; }
 .events-main h1 { margin: 14px 0 10px; font: 900 clamp(2.3rem, 11vw, 4.4rem)/.88 'Outfit', sans-serif; letter-spacing: -.055em; }
@@ -30,3 +30,33 @@
 @media (min-width: 700px) {
   .events-actions { grid-template-columns: auto auto; justify-content: start; }
 }
+
+.events-nav-titulo { color: #b8affe; font: 800 .62rem 'Outfit', sans-serif; letter-spacing: .16em; }
+.events-bloque { margin-top: 30px; }
+.events-subtitulo { margin: 0 0 12px; color: #b8affe; font: 800 .7rem 'Outfit', sans-serif; letter-spacing: .16em; }
+.events-top .events-subtitulo { margin: 0; }
+.events-bloque .events-top { margin-bottom: 4px; }
+
+.events-clubes { display: grid; gap: 14px; }
+.events-club { display: grid; gap: 10px; padding: 18px; color: #0b0a12; text-decoration: none; border: 1.5px solid #0b0a12; box-shadow: 6px 6px 0 #f7f6ff; transition: transform 140ms ease, box-shadow 140ms ease; }
+.events-club:hover, .events-club:focus-visible { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #f7f6ff; }
+.events-club:focus-visible { outline: 2px solid #b8affe; outline-offset: 4px; }
+.events-club-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.events-club-top em { padding: 5px 9px; color: #f7f6ff; background: #0b0a12; font: 900 .58rem 'Outfit', sans-serif; font-style: normal; letter-spacing: .14em; }
+.events-club strong { font: 900 clamp(2rem, 10vw, 3.2rem)/.88 'Outfit', sans-serif; letter-spacing: -.05em; }
+.events-club-lema { font: 700 1rem/1.3 'Outfit', sans-serif; }
+.events-club-datos { display: flex; flex-wrap: wrap; gap: 6px; }
+.events-club-datos span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; background: #f7f6ff; font: 800 .7rem 'Outfit', sans-serif; }
+.events-club-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; color: #f7f6ff; background: #0b0a12; font: 900 .82rem 'Outfit', sans-serif; letter-spacing: .1em; }
+.events-club.is-proximo { color: #f7f6ff; background: #17152a; border-color: rgba(255,255,255,.3); box-shadow: none; }
+.events-club.is-proximo strong { font-size: clamp(1.5rem, 7vw, 2rem); }
+.events-club.is-proximo .events-club-lema { color: #aaa7ba; font-weight: 500; font-family: 'DM Sans', sans-serif; font-size: .92rem; }
+.events-club.is-proximo .events-club-top em { color: #0b0a12; background: #b8affe; }
+.events-club.is-proximo .events-secondary { justify-self: start; }
+
+@media (min-width: 760px) {
+  .events-clubes { grid-template-columns: 1.6fr 1fr; align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { .events-club { transition: none; } }
+.events-bloque .events-actions { grid-template-columns: 1fr; }
+@media (min-width: 700px) { .events-bloque .events-actions { grid-template-columns: auto; } }

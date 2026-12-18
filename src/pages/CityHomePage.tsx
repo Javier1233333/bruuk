@@ -34,11 +34,11 @@ export default function CityHomePage() {
   const signedIn = hasSignedIn();
   const sections: Section[] = [
     { to: '/guadalajara/spots', title: 'Comer y tomar', copy: 'Cafés, comida y bares elegidos a mano.', icon: Compass, meta: `${spotCount} lugares`, free: true },
-    { to: '/guadalajara/rack', title: 'Vintage y tianguis', copy: 'Ropa, objetos y mercados con historia.', icon: Store, meta: `${rackCount} lugares`, free: true },
+    { to: '/guadalajara/spots?cat=vintage', title: 'Vintage y tianguis', copy: 'Ropa, objetos y mercados con historia.', icon: Store, meta: `${rackCount} lugares`, free: true },
     { to: '/guadalajara/rutas', title: 'Rutas listas', copy: 'Planes ya armados para salir hoy.', icon: Route, meta: `${CURATED_ROUTES.length} rutas`, open: true },
     { to: '/guadalajara/senales', title: 'Planes y rutas', copy: 'Lo que está por pasar en la ciudad.', icon: Radio },
     { to: '/guadalajara/arma-tu-plan', title: 'Arma tu plan', copy: 'Gira la ruleta y sal hoy.', icon: Dices },
-    { to: '/guadalajara/eventos', title: 'Eventos', copy: 'Encuentros en persona. Próximamente.', icon: CalendarDays },
+    { to: '/guadalajara/eventos', title: 'Eventos y clubes', copy: 'Club de cine abierto. Conoce gente en persona.', icon: CalendarDays, open: true },
   ];
 
   return (

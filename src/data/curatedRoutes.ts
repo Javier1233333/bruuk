@@ -1,9 +1,10 @@
 import type { Itinerary } from '../lib/itinerary';
+import { SPOTS_SUSPENDIDOS } from './suspendidos.js';
 
 // Rutas curadas por Bruuk: paradas reales de la guía, en un orden que se puede
 // caminar. Cada parada es el id de un spot o lugar de Rack; nombre, tipo y
 // "VE POR" salen del catálogo. Si un lugar se da de baja, la parada se omite.
-export const CURATED_ROUTES: Itinerary[] = [
+const RUTAS_BASE: Itinerary[] = [
   {
     id: 'manana-cafe-vintage',
     title: 'Mañana de café + vintage',
@@ -71,3 +72,8 @@ export const CURATED_ROUTES: Itinerary[] = [
     ],
   },
 ];
+
+// Las paradas en spots suspendidos se quitan; una ruta con menos de 2 paradas ya no es ruta y se oculta.
+export const CURATED_ROUTES: Itinerary[] = RUTAS_BASE
+  .map((ruta) => ({ ...ruta, stops: ruta.stops.filter((parada) => !SPOTS_SUSPENDIDOS.has(parada.placeId)) }))
+  .filter((ruta) => ruta.stops.length >= 2);

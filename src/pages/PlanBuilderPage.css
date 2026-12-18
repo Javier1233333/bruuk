@@ -161,25 +161,25 @@
 
 /* Modo app: la ruleta ocupa la pantalla, como una pantalla nativa.
    Sin portada, tarjeta de borde a borde y los botones siempre a la mano sobre el menú inferior. */
-html.is-app-mode .plan-builder-nav { position: sticky; top: 0; z-index: 20; min-height: calc(56px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: #0b0a12; }
-html.is-app-mode .plan-builder-nav-app { display: block; justify-self: end; color: #b8affe; font: 800 .66rem 'Outfit', sans-serif; letter-spacing: .16em; }
-html.is-app-mode .plan-builder-copy { display: none; }
-html.is-app-mode .plan-builder-main { padding: 0; gap: 0; }
-html.is-app-mode .plan-builder-card { min-height: calc(var(--app-dvh) - 56px - env(safe-area-inset-top)); box-shadow: none; }
-html.is-app-mode .plan-mode-switch { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 10; background: #f7f6ff; }
-html.is-app-mode .plan-mode-switch button { min-height: 52px; }
+html.has-app-menu .plan-builder-nav { position: sticky; top: 0; z-index: 20; min-height: calc(56px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: #0b0a12; }
+html.has-app-menu .plan-builder-nav-app { display: block; justify-self: end; color: #b8affe; font: 800 .66rem 'Outfit', sans-serif; letter-spacing: .16em; }
+html.has-app-menu .plan-builder-copy { display: none; }
+html.has-app-menu .plan-builder-main { padding: 0; gap: 0; }
+html.has-app-menu .plan-builder-card { min-height: calc(var(--app-dvh) - 56px - env(safe-area-inset-top)); box-shadow: none; }
+html.has-app-menu .plan-mode-switch { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 10; background: #f7f6ff; }
+html.has-app-menu .plan-mode-switch button { min-height: 52px; }
 
 
-html.is-app-mode .plan-step-actions,
-html.is-app-mode .plan-result-actions { position: sticky; bottom: var(--app-tabbar-h); z-index: 10; padding-bottom: 14px; }
-html.is-app-mode .plan-result-actions { grid-template-columns: 1fr 1fr; margin-inline: -18px; padding: 14px 18px; background: #f7f6ff; border-top: 1.5px solid rgba(11,10,18,.12); }
-html.is-app-mode .plan-result-actions .plan-builder-button,
-html.is-app-mode .plan-result-actions .plan-builder-secondary { padding: 0 10px; font-size: .7rem; }
-html.is-app-mode .plan-result { padding-bottom: 0; }
-html.is-app-mode .plan-builder-note { margin-bottom: 18px; }
+html.has-app-menu .plan-step-actions,
+html.has-app-menu .plan-result-actions { position: sticky; bottom: var(--app-tabbar-h); z-index: 10; padding-bottom: 14px; }
+html.has-app-menu .plan-result-actions { grid-template-columns: 1fr 1fr; margin-inline: -18px; padding: 14px 18px; background: #f7f6ff; border-top: 1.5px solid rgba(11,10,18,.12); }
+html.has-app-menu .plan-result-actions .plan-builder-button,
+html.has-app-menu .plan-result-actions .plan-builder-secondary { padding: 0 10px; font-size: .7rem; }
+html.has-app-menu .plan-result { padding-bottom: 0; }
+html.has-app-menu .plan-builder-note { margin-bottom: 18px; }
 
 @media (min-width: 900px) {
-  html.is-app-mode .plan-builder-main { grid-template-columns: 1fr; width: min(620px, 100%); padding: 0; }
+  html.has-app-menu .plan-builder-main { grid-template-columns: 1fr; width: min(620px, 100%); padding: 0; }
 }
 
 /* Pantallas chicas (iPhone SE, Android compactos): menos alto en barras y botones. */
@@ -273,10 +273,11 @@ html.is-app-mode .plan-builder-note { margin-bottom: 18px; }
 .plan-tray-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; color: #575463; font-size: .84rem; line-height: 1.4; }
 .plan-tray-empty a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: #6557d8; font-weight: 800; }
 .plan-tray ol { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1.5px solid #0b0a12; }
-.plan-tray li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px; gap: 6px; align-items: center; min-height: 44px; border-bottom: 1.5px solid rgba(11, 10, 18, .16); }
+.plan-tray li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 40px; gap: 6px; align-items: center; min-height: 44px; border-bottom: 1.5px solid rgba(11, 10, 18, .16); }
 .plan-tray li b { color: #6557d8; font: 900 .9rem 'Outfit', sans-serif; }
 .plan-tray li span { overflow: hidden; font: 900 .95rem/1.15 'Outfit', sans-serif; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
-.plan-tray li button { display: grid; width: 40px; height: 40px; place-items: center; color: #0b0a12; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+.plan-tray li a { display: grid; width: 40px; height: 40px; place-items: center; color: #6557d8; }
+.plan-tray li button { grid-column: 4; display: grid; width: 40px; height: 40px; place-items: center; color: #0b0a12; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 
 .plan-roulette-spin { min-height: 58px; font-size: 1rem; letter-spacing: .16em; }
 .plan-roulette-actions .plan-roulette-respin { flex: 0 0 auto; padding: 0 16px; }

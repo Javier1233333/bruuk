@@ -83,7 +83,7 @@
 .recap-generar { position: fixed; z-index: 40; right: 0; bottom: 0; left: 0; display: flex; justify-content: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(247, 246, 255, 0), var(--m-bg) 40%); pointer-events: none; }
 .recap-generar .recap-primary { width: min(100%, 608px); min-height: 56px; pointer-events: auto; }
 /* En la app el botón va arriba del menú inferior */
-html.is-app-mode .recap-generar { bottom: var(--app-tabbar-h); padding-bottom: 12px; }
+html.has-app-menu .recap-generar { bottom: var(--app-tabbar-h); padding-bottom: 12px; }
 
 .recap-aviso { margin: 0; padding: 12px 14px; color: var(--m-ink); background: rgba(232, 161, 69, .14); border-left: 3px solid #e8a145; font-size: .9rem; }
 

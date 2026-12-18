@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-r
 import { BruukLogo } from '../components/BruukLogo';
 import { ItineraryCard } from '../components/ItineraryCard';
 import { CURATED_ROUTES } from '../data/curatedRoutes';
-import { IS_APP_MODE } from '../lib/appMode';
+import { MENU_APP } from '../lib/appMode';
 import { MOMENT_LABEL, itineraryFromParams, useSavedItineraries, type ItineraryMoment } from '../lib/itinerary';
 import { usePlanCatalog } from '../lib/planCatalog';
 import './RoutesPage.css';
@@ -47,7 +47,7 @@ export default function RoutesPage() {
       <header className="routes-nav">
         <Link to="/" aria-label="Ir al inicio"><BruukLogo width={96} /></Link>
         <span>/ RUTAS · GDL</span>
-        {IS_APP_MODE
+        {MENU_APP
           ? <Link to="/guadalajara/arma-tu-plan"><Dices size={16} aria-hidden="true" /> ARMAR</Link>
           : <Link to="/guadalajara"><ArrowLeft size={17} aria-hidden="true" /> REGRESAR</Link>}
       </header>

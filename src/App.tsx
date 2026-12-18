@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, Map, Globe, ArrowRight, Compass, Radio, RefreshCw, Film } from 'lucide-react';
+import { Sparkles, Map, Globe, ArrowRight, Compass, Film, Dices, Users } from 'lucide-react';
 import { ManifestoModal } from './components/ManifestoModal';
 import { PrivacyModal } from './components/PrivacyModal';
 import { UsagePolicyModal } from './components/UsagePolicyModal';
@@ -97,7 +97,7 @@ function App() {
               Menos pantalla.<br />Más mundo.
             </h1>
             <p className="hero-subtitle-p animate-fade-in delay-1">
-              Dónde comer y tomar, vintage y tianguis, y planes para salir en Guadalajara. Elegidos por personas reales, sin rankings pagados.
+              Bruuk es una guía de Guadalajara hecha por personas: lugares reales para salir, una ruleta para decidir a dónde ir y clubes para conocer gente en persona.
             </p>
             <div className="hero-actions animate-fade-in delay-2">
               <button className="btn btn-primary btn-mega" onClick={() => transitionTo('/guadalajara')}>
@@ -107,6 +107,54 @@ function App() {
             </div>
           </div>
         </section>
+
+        <section className="bruuk-explainer-section" aria-labelledby="bruuk-explainer-title">
+          <div className="container bruuk-explainer-grid">
+            <div className="bruuk-explainer-copy">
+              <span className="bruuk-explainer-eyebrow">/ QUÉ ES BRUUK</span>
+              <h2 id="bruuk-explainer-title">
+                SALIR, PERO<br />MÁS FÁCIL.
+              </h2>
+              <p>
+                Bruuk te ayuda a dejar el celular y salir. Te decimos a dónde ir, te ayudamos a decidir
+                y te juntamos con gente que quiere lo mismo. Gratis y sin anuncios disfrazados.
+              </p>
+            </div>
+
+            <div className="bruuk-explainer-board" aria-label="Cómo funciona Bruuk">
+              <div className="bruuk-explainer-points">
+                <article>
+                  <span>01</span>
+                  <div><strong><Compass size={19} aria-hidden="true" /> DESCUBRE</strong><p>Cafés, comida, bares y vintage elegidos a mano. Sin rankings pagados.</p></div>
+                </article>
+                <article>
+                  <span>02</span>
+                  <div><strong><Dices size={19} aria-hidden="true" /> GIRA</strong><p>¿No sabes a dónde ir? La ruleta te elige un lugar para hoy.</p></div>
+                </article>
+                <article>
+                  <span>03</span>
+                  <div><strong><Users size={19} aria-hidden="true" /> ÚNETE</strong><p>Clubes y eventos en persona, como el club de cine. Conoce gente fuera del chat.</p></div>
+                </article>
+              </div>
+            </div>
+
+            <div className="bruuk-explainer-footer">
+              <span>GUADALAJARA / EDICIÓN 001</span>
+              <div className="bruuk-explainer-actions">
+                <button type="button" className="bruuk-explainer-radar-link" onClick={() => transitionTo('/guadalajara/clubes/cine')}>
+                  CLUB DE CINE <Film size={18} />
+                </button>
+                <button
+                  className="bruuk-explainer-cta"
+                  onClick={() => transitionTo('/guadalajara')}
+                >
+                  EXPLORAR GUADALAJARA <ArrowRight size={20} strokeWidth={3} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
 
         <section className="landing-recap" aria-labelledby="landing-recap-title">
           <div className="container landing-recap-grid">
@@ -194,52 +242,6 @@ function App() {
           </div>
         </section>
 
-        <section className="bruuk-explainer-section" aria-labelledby="bruuk-explainer-title">
-          <div className="container bruuk-explainer-grid">
-            <div className="bruuk-explainer-copy">
-              <span className="bruuk-explainer-eyebrow">/ QUÉ ES BRUUK</span>
-              <h2 id="bruuk-explainer-title">
-                UNA GUÍA VIVA<br />DE LA CIUDAD.
-              </h2>
-              <p>
-                Bruuk reúne spots, tiendas y planes que vale la pena vivir en persona.
-                Seleccionamos lo esencial para que pases menos tiempo buscando y más tiempo en la ciudad.
-              </p>
-            </div>
-
-            <div className="bruuk-explainer-board" aria-label="Cómo funciona Bruuk">
-              <div className="bruuk-explainer-points">
-                <article>
-                  <span>01</span>
-                  <div><strong><Compass size={19} aria-hidden="true" /> SELECCIÓN</strong><p>Recomendaciones claras para encontrar un lugar y salir.</p></div>
-                </article>
-                <article>
-                  <span>02</span>
-                  <div><strong><RefreshCw size={19} aria-hidden="true" /> SIEMPRE CAMBIA</strong><p>Revisamos, agregamos y actualizamos el contenido conforme cambia la ciudad.</p></div>
-                </article>
-                <article>
-                  <span>03</span>
-                  <div><strong><Radio size={19} aria-hidden="true" /> RADAR BRUUK</strong><p>La comunidad que recibe nuevos spots, planes y actualizaciones antes que nadie.</p></div>
-                </article>
-              </div>
-            </div>
-
-            <div className="bruuk-explainer-footer">
-              <span>GUADALAJARA / EDICIÓN 001</span>
-              <div className="bruuk-explainer-actions">
-                <button type="button" className="bruuk-explainer-radar-link" onClick={() => transitionTo('/radar')}>
-                  VER PLANES Y RUTAS <Radio size={18} />
-                </button>
-                <button
-                  className="bruuk-explainer-cta"
-                  onClick={() => transitionTo('/guadalajara')}
-                >
-                  EXPLORAR GUADALAJARA <ArrowRight size={20} strokeWidth={3} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Features Section */}
         <section className="features">

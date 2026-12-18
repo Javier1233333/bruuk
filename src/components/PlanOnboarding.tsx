@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Dices, Footprints, ListPlus, type LucideIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { markPlanOnboardingSeen as markSeen } from '../lib/planOnboarding';
 
 /* ============================================================
@@ -13,8 +12,8 @@ type Step = { icon: LucideIcon; title: string; accent: string; body: React.React
 
 const STEPS: Step[] = [
   { icon: Dices, title: 'GIRA', accent: '.', body: 'Dos carretes: zona y qué se antoja. Toca uno para dejarlo fijo y vuelve a girar.' },
-  { icon: ListPlus, title: 'JUNTA', accent: '.', body: <>Agrega lo que te late, busca un lugar o tócale <b>“+ Al plan”</b> en Spots y Rack. Todo cae en <b>Mi plan</b>.</> },
-  { icon: Footprints, title: 'SAL', accent: '.', body: <>Con 2 a 5 paradas, <b>ARMAR PLAN</b> las ordena y les pone hilo. ¿Sin ganas de armar? Ve las <Link to="/guadalajara/rutas">rutas listas</Link>.</> },
+  { icon: ListPlus, title: 'JUNTA', accent: '.', body: <>Agrega lo que te late, busca un lugar o tócale <b>“+ Al plan”</b> en el feed. Todo cae en <b>Mi plan</b>.</> },
+  { icon: Footprints, title: 'SAL', accent: '.', body: <>En <b>Mi plan</b> tienes cómo llegar a cada lugar. Compártelo con quien vas y sal.</> },
 ];
 
 export function PlanOnboarding({ onClose }: { onClose: () => void }) {

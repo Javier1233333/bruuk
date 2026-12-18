@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import spotsData from '../src/data/spots.json' with { type: 'json' };
+import { spotVisible } from '../src/data/suspendidos.js';
 import { adminDb, firebaseConfigured } from './_firebase.js';
 
 /* ============================================================
@@ -15,7 +16,7 @@ const INTERNAL_FIELDS = new Set(['active', 'imagePath', 'updatedAt', 'order']);
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   if (!firebaseConfigured) {
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-    return res.status(200).json(spotsData);
+    return res.status(200).json(spotsData.filter(spotVisible));
   }
 
   try {
@@ -28,6 +29,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     const hotspotDate: string | undefined = hotspotsDoc.data()?.publishedAt?.toDate().toISOString().slice(0, 10);
     const spots = snap.docs
       .map((doc) => ({ id: doc.id, data: doc.data() }))
+      .filter(spotVisible)
       // El orden de spots.json se guarda en "order"; los nuevos van al final
       .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity)
         || String(a.data.name).localeCompare(String(b.data.name), 'es'))

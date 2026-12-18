@@ -48,7 +48,9 @@
       "image": "/img/bruukcarrusel2.JPG",
       "imageAlt": "Rack de Bruuk: vintage y hallazgos en Guadalajara",
       "type": "website",
-      "lastmod": "2026-08-26"
+      "lastmod": "2026-08-26",
+      "canonical": "/guadalajara/spots",
+      "noindex": true
     },
     "/guadalajara/senales": {
       "title": "Señales de Radar — Planes y eventos en Guadalajara | Bruuk",
@@ -129,12 +131,12 @@
       "lastmod": "2026-10-19"
     },
     "/guadalajara/eventos": {
-      "title": "Bruuk Eventos en Guadalajara — Próximamente | Bruuk",
-      "description": "Encuentros pequeños y en persona en lugares de la guía Bruuk en Guadalajara. Próximamente.",
+      "title": "Eventos y clubes en Guadalajara · Club de cine | Bruuk",
+      "description": "Clubes y encuentros en persona en Guadalajara. Inscríbete al club de cine de Bruuk: una película al mes y plática después.",
       "image": "/og-bruuk.jpg",
-      "imageAlt": "Bruuk Eventos en Guadalajara",
+      "imageAlt": "Eventos y clubes de Bruuk en Guadalajara",
       "type": "website",
-      "lastmod": "2026-10-19"
+      "lastmod": "2026-12-18"
     },
     "/negocios": {
       "title": "Reseña honesta para tu negocio | Bruuk",
@@ -160,6 +162,14 @@
       "imageAlt": "Recap 2026 de Bruuk",
       "type": "website",
       "lastmod": "2026-12-09"
+    },
+    "/guadalajara/clubes/cine": {
+      "title": "Club de cine en Guadalajara · Inscríbete | Bruuk",
+      "description": "Vemos una película juntos y platicamos después. Inscríbete gratis al club de cine de Bruuk en Guadalajara.",
+      "image": "/og-bruuk.jpg",
+      "imageAlt": "Club de cine de Bruuk en Guadalajara",
+      "type": "website",
+      "lastmod": "2026-12-18"
     }
   }
 }

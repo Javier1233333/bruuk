@@ -1,8 +1,8 @@
 import { ArrowDown, ArrowLeft, ArrowUp, Download, Lock, Pause, Play, Plus, Send, Share2, Shuffle, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { BruukLogo } from '../components/BruukLogo';
-import { IS_APP_MODE } from '../lib/appMode';
+import { MENU_APP } from '../lib/appMode';
 import { compartirLink, compartirSoloArchivo, descargarArchivo, logoComoImagen, puedeCompartirArchivo } from '../lib/shareFile';
 import { CuentaRegresiva } from './CuentaRegresiva';
 import { cargarFotos, liberarFoto, MAX_FOTOS, MIN_FOTOS, type FotoRecap } from './loadPhotos';
@@ -31,6 +31,7 @@ const mezclar = <T,>(lista: T[]) => {
 };
 
 export default function RecapPage() {
+  const { pathname } = useLocation();
   const [fotos, setFotos] = useState<FotoRecap[]>([]);
   const [cargando, setCargando] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -203,8 +204,8 @@ export default function RecapPage() {
       <header className="momentos-nav">
         <Link to="/" aria-label="Ir al inicio"><BruukLogo width={88} /></Link>
         <div className="momentos-nav-actions">
-          <span className="momentos-nav-title">{IS_APP_MODE ? '/ MOMENTOS' : '/ RECAP 2026'}</span>
-          {!IS_APP_MODE && <Link className="momentos-back" to="/guadalajara"><ArrowLeft size={16} aria-hidden="true" /> REGRESAR</Link>}
+          <span className="momentos-nav-title">{pathname === '/recap' ? '/ RECAP 2026' : '/ MOMENTOS'}</span>
+          {!MENU_APP && <Link className="momentos-back" to="/guadalajara"><ArrowLeft size={16} aria-hidden="true" /> REGRESAR</Link>}
         </div>
       </header>
 

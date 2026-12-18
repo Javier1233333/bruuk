@@ -40,6 +40,7 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
               <li><strong>Perfil básico:</strong> Nombre o alias opcional para que otros usuarios te reconozcan en la comunidad.</li>
               <li><strong>Registro para ser Bruuko:</strong> Si completas el formulario “Tu ciudad necesita Bruuk”, recopilamos tu correo electrónico y la ciudad que seleccionas o escribes.</li>
               <li><strong>Spots de la comunidad:</strong> Si recomiendas un lugar, recopilamos su nombre, ciudad, ubicación o enlace, tu explicación y tu correo para poder revisar o confirmar la aportación.</li>
+              <li><strong>Registro a clubes:</strong> Si te inscribes a un club (como el club de cine), recopilamos tu nombre, apellido, edad, WhatsApp, usuario de Instagram y tu comentario. Usamos el WhatsApp para avisarte de las fechas y el Instagram solo para verificar que eres una persona real.</li>
             </ul>
 
             <h3 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 900, textTransform: 'uppercase', fontSize: '1.2rem', marginTop: '2rem', marginBottom: '0.8rem', color: '#ffffff', borderBottom: '2px solid #ffffff', paddingBottom: '0.3rem' }}>
@@ -64,7 +65,7 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
             </h3>
             <p>
               Protegemos los registros enviados desde nuestros formularios mediante
-              servicios de infraestructura con controles de acceso y seguridad. Las recomendaciones de spots se envían a un chat privado de Telegram del equipo de Bruuk; el token del bot permanece únicamente en el servidor.
+              servicios de infraestructura con controles de acceso y seguridad. Las recomendaciones de spots se envían a un chat privado de Telegram del equipo de Bruuk; los registros a clubes llegan a ese mismo tipo de chat privado y a una hoja de cálculo interna del equipo. El token del bot permanece únicamente en el servidor.
             </p>
 
             <h3 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 900, textTransform: 'uppercase', fontSize: '1.2rem', marginTop: '2rem', marginBottom: '0.8rem', color: '#ffffff', borderBottom: '2px solid #ffffff', paddingBottom: '0.3rem' }}>

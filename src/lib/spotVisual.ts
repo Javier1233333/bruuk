@@ -58,7 +58,7 @@ export function getSpotVisual(type: string): SpotVisual {
   if (value.startsWith('restaurante') || value.startsWith('maris') || value.startsWith('pizz') || value.startsWith('bagel') || value.startsWith('sandwich') || value.startsWith('pollería') || value.startsWith('hamburgues')) return CATEGORY_VISUALS.food;
   if (value.includes('club') || value.includes('disco') || value.includes('antro') || value.includes('jazz')) return CATEGORY_VISUALS.night;
   if (value.includes('bar') || value.includes('coctel') || value.includes('cervec')) return CATEGORY_VISUALS.bar;
-  if (value.includes('boutique') || value.includes('tienda') || value.includes('concept store')) return CATEGORY_VISUALS.shop;
+  if (value.includes('boutique') || value.includes('tienda') || value.includes('concept store') || value.startsWith('vintage') || value.startsWith('tianguis') || value.startsWith('vinilos')) return CATEGORY_VISUALS.shop;
   if (value.includes('café') || value.includes('cafe') || value.includes('brunch')) return CATEGORY_VISUALS.cafe;
   return CATEGORY_VISUALS.food;
 }
