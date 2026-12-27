@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { Dices, Film, House, Plus, Ticket } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IS_APP_MODE, MENU_APP } from '../lib/appMode';
+import { IS_APP_MODE, MENU_APP, esMicrositio } from '../lib/appMode';
 import { anoTerminado } from '../recap/cuenta';
 import './AppTabBar.css';
 
@@ -25,10 +25,9 @@ const scrollToTop = () => {
 };
 
 // Pantallas sin menú: la landing de la web, el login y las páginas sueltas.
-const SIN_MENU = new Set(['/login', '/auth/action', '/privacidad', '/negocios']);
-const esMicrositioMuseos = window.location.hostname.toLowerCase() === 'museos.bruuk.space';
+const SIN_MENU = new Set(['/login', '/auth/action', '/privacidad', '/negocios', '/cine']);
 const llevaMenu = (pathname: string) =>
-  MENU_APP && !esMicrositioMuseos && !SIN_MENU.has(pathname) && !pathname.startsWith('/admin') && (IS_APP_MODE || pathname !== '/');
+  MENU_APP && !esMicrositio() && !SIN_MENU.has(pathname) && !pathname.startsWith('/admin') && (IS_APP_MODE || pathname !== '/');
 
 // Menú inferior, en la app instalada y en el navegador. El botón central es "Sube un spot".
 export function AppTabBar() {

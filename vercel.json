@@ -72,6 +72,10 @@
       "destination": "/momentos/index.html"
     },
     {
+      "source": "/cine",
+      "destination": "/cine/index.html"
+    },
+    {
       "source": "/recap",
       "destination": "/recap/index.html"
     },

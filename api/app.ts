@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { DEFAULT_CONFIG, type AppConfig } from '../src/data/appConfig.js';
+import { PELICULAS_CINE } from '../src/data/cine.js';
 import { BUNDLED_SUNSETS } from '../src/data/planBuilder.js';
 import { getLiveCatalog, publicZones } from './_catalog.js';
 import { adminDb, firebaseConfigured } from './_firebase.js';
@@ -52,8 +53,49 @@ async function loadConfig(): Promise<AppConfig> {
   }
 }
 
+/* GET /api/app?cine=posters → { [titulo]: url del poster } para cine.bruuk.space.
+   Se resuelve en TMDB con TMDB_API_KEY (variable de Vercel). Sólo acepta resultados
+   del año de la película (o uno antes/después) para no poner el poster de otra.
+   Sin llave o si TMDB falla devuelve {} y la página usa posters tipográficos. */
+const TMDB_IMG = 'https://image.tmdb.org/t/p/w342';
+
+async function posterTmdb(key: string, busqueda: string, anio: number): Promise<string | null> {
+  for (const year of [anio, anio + 1, anio - 1]) {
+    const url = `https://api.themoviedb.org/3/search/movie?${new URLSearchParams({ query: busqueda, primary_release_year: String(year), language: 'es-MX', include_adult: 'false' })}`;
+    // Acepta la llave v3 (api_key) o el token de lectura v4 (Bearer)
+    const res = key.length > 40
+      ? await fetch(url, { headers: { Authorization: `Bearer ${key}`, accept: 'application/json' } })
+      : await fetch(`${url}&api_key=${encodeURIComponent(key)}`);
+    if (!res.ok) throw new Error(`TMDB ${res.status}`);
+    const data = await res.json() as { results?: Array<{ poster_path?: string | null }> };
+    const conPoster = data.results?.find((movie) => movie.poster_path);
+    if (conPoster?.poster_path) return `${TMDB_IMG}${conPoster.poster_path}`;
+  }
+  return null;
+}
+
+async function postersCine(response: VercelResponse) {
+  const key = process.env.TMDB_API_KEY;
+  if (!key) {
+    response.setHeader('Cache-Control', 's-maxage=300');
+    return response.status(200).json({});
+  }
+  const posters: Record<string, string> = {};
+  try {
+    const resultados = await Promise.all(PELICULAS_CINE.map(async ({ titulo, busqueda, anio }) => {
+      try { return [titulo, await posterTmdb(key, busqueda, anio)] as const; } catch { return [titulo, null] as const; }
+    }));
+    for (const [titulo, url] of resultados) if (url) posters[titulo] = url;
+  } catch (err) {
+    console.error('cine posters error:', err);
+  }
+  response.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');
+  return response.status(200).json(posters);
+}
+
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   if (request.method !== 'GET') return response.status(405).json({ error: 'Método no permitido.' });
+  if (request.query?.cine === 'posters') return postersCine(response);
 
   const [catalog, config] = await Promise.all([getLiveCatalog(), loadConfig()]);
   const placeIds = new Set(catalog.places.map((place) => place.id));

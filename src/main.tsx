@@ -9,7 +9,7 @@ import { ScrollToTop } from './components/ScrollToTop'
 import { InstallAppPrompt } from './components/InstallAppPrompt'
 import { AppTabBar } from './components/AppTabBar'
 import { AppRouteFallback, FirstRouteLoaded } from './components/AppRouteFallback'
-import { IS_APP_MODE } from './lib/appMode'
+import { ES_MICROSITIO_CINE, ES_MICROSITIO_MUSEOS, IS_APP_MODE } from './lib/appMode'
 import { RecommendationLoadingScreen, RecommendationTransitionProvider } from './components/RecommendationTransition'
 
 const App = lazy(() => import('./App.tsx'))
@@ -25,6 +25,7 @@ const AuthActionPage = lazy(() => import('./pages/AuthActionPage').then((module)
 const SpotsAdminPage = lazy(() => import('./admin/SpotsAdminPage').then((module) => ({ default: module.SpotsAdminPage })))
 const SubmitSpotPage = lazy(() => import('./pages/SubmitSpotPage'))
 const BusinessPage = lazy(() => import('./pages/BusinessPage'))
+const CinePage = lazy(() => import('./pages/CinePage'))
 const SunsetPage = lazy(() => import('./pages/SunsetPage'))
 const PlanBuilderPage = lazy(() => import('./pages/PlanBuilderPage'))
 const RoutesPage = lazy(() => import('./pages/RoutesPage'))
@@ -45,7 +46,7 @@ const RadarMazRoutePage = lazy(() =>
   import('./pages/RadarMazRoutePage').then((module) => ({ default: module.RadarMazRoutePage })),
 )
 
-const isMuseumMicrosite = window.location.hostname.toLowerCase() === 'museos.bruuk.space'
+const isMuseumMicrosite = ES_MICROSITIO_MUSEOS
 
 const routeFallback = IS_APP_MODE ? <AppRouteFallback /> : <RecommendationLoadingScreen />
 
@@ -65,10 +66,12 @@ createRoot(document.getElementById('root')!).render(
         <InstallAppPrompt />
         <Suspense fallback={routeFallback}>
           <Routes>
-          <Route path="/" element={isMuseumMicrosite ? <MuseumRoutePage /> : IS_APP_MODE ? <Navigate to="/guadalajara/spots" replace /> : <App />} />
+          <Route path="/" element={ES_MICROSITIO_CINE ? <CinePage /> : isMuseumMicrosite ? <MuseumRoutePage /> : IS_APP_MODE ? <Navigate to="/guadalajara/spots" replace /> : <App />} />
           <Route path="/descubrir" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/descubrir/:city" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/privacidad" element={<PrivacyPage />} />
+          {/* Guía de cine: vive en cine.bruuk.space; /cine sólo para probar (sin links en Bruuk) */}
+          <Route path="/cine" element={<CinePage />} />
           {/* Sólo por enlace directo: ningún link en la web ni en la app */}
           <Route path="/negocios" element={<BusinessPage />} />
           <Route element={<AuthLayout />}>
