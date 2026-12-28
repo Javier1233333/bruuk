@@ -4,7 +4,7 @@ import { ESTRENOS, FUENTES, HITOS, NOMINADAS, SIN_DIA, type TipoEstreno } from '
 import './CinePage.css';
 
 /* Guía de cine Bruuk: micrositio en cine.bruuk.space (y /cine para probar).
-   Posters de TMDB resueltos por /api/app?cine=posters; sin poster, uno tipográfico. */
+   El poster de cada película es el link fijo de src/data/cine.ts; sin link, uno tipográfico. */
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -21,21 +21,6 @@ function cuantoFalta(dia: Date) {
   if (n === 0) return 'Hoy';
   if (n === 1) return 'Mañana';
   return `Faltan ${n} días`;
-}
-
-function usePosters() {
-  const [posters, setPosters] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let vivo = true;
-    fetch('/api/app?cine=posters')
-      .then((res) => (res.ok ? res.json() : {}))
-      .then((data: unknown) => {
-        if (vivo && data && typeof data === 'object' && !Array.isArray(data)) setPosters(data as Record<string, string>);
-      })
-      .catch(() => {});
-    return () => { vivo = false; };
-  }, []);
-  return posters;
 }
 
 function Poster({ titulo, url, pie, tipo }: { titulo: string; url?: string; pie?: string; tipo?: TipoEstreno }) {
@@ -55,7 +40,6 @@ function Poster({ titulo, url, pie, tipo }: { titulo: string; url?: string; pie?
 type Filtro = '' | TipoEstreno;
 
 export default function CinePage() {
-  const posters = usePosters();
   const [filtro, setFiltro] = useState<Filtro>('');
 
   useEffect(() => {
@@ -125,7 +109,7 @@ export default function CinePage() {
                   return (
                     <article className="cine-peli" key={peli.titulo}>
                       <div className="cine-dia"><b>{dia.getDate()}</b><span>{DIAS[dia.getDay()]}</span></div>
-                      <Poster titulo={peli.titulo} url={posters[peli.titulo]} pie={`${dia.getDate()} ${MESES[dia.getMonth()].slice(0, 3)}`} tipo={peli.tipo} />
+                      <Poster titulo={peli.titulo} url={peli.poster} pie={`${dia.getDate()} ${MESES[dia.getMonth()].slice(0, 3)}`} tipo={peli.tipo} />
                       <div className="cine-info">
                         <h4>{peli.titulo}</h4>
                         <p>{peli.detalle}</p>
@@ -154,7 +138,7 @@ export default function CinePage() {
           <div className="cine-ya">
             {NOMINADAS.map((peli) => (
               <article key={peli.titulo}>
-                <Poster titulo={peli.titulo} url={posters[peli.titulo]} tipo="p" />
+                <Poster titulo={peli.titulo} url={peli.poster} tipo="p" />
                 <div><b>{peli.titulo}</b><span>{peli.donde}</span><i>{peli.nominaciones}</i></div>
               </article>
             ))}
@@ -174,7 +158,6 @@ export default function CinePage() {
               </span>
             ))}
           </p>
-          <p className="cine-tmdb">Posters: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. Este sitio usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</p>
         </div>
       </footer>
     </div>

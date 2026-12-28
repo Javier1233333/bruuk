@@ -42,7 +42,7 @@
 .cine-tag.is-p { color: #fff; background: var(--cine-ac); border-color: var(--cine-ac); }
 .cine-sin { max-width: 70ch; margin-top: 28px !important; color: var(--cine-mut); }
 
-/* Poster 2:3 de TMDB; si falta, uno tipográfico */
+/* Poster 2:3; si falta, uno tipográfico */
 .cine-poster { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--cine-bg2); border: 2px solid var(--cine-line); box-shadow: 4px 4px 0 var(--cine-ac); }
 .cine-poster-tipo { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 8px; overflow: hidden; color: #fff; background: linear-gradient(160deg, #8b7cf6 0%, #3a3a78 100%); }
 .cine-poster-tipo.is-premios { background: linear-gradient(160deg, #6366f1 0%, #1d1d3c 100%); }
@@ -68,7 +68,6 @@
 
 .cine-pie { color: var(--cine-mut); border-top: 4px solid var(--cine-ac); }
 .cine-pie strong { display: block; margin-bottom: 20px; color: var(--cine-ink); font-size: clamp(28px, 6vw, 48px); font-weight: 900; line-height: 1; text-transform: uppercase; }
-.cine-tmdb { margin-top: 12px !important; font-size: 14px; }
 
 @media (max-width: 720px) {
   .cine-page .cine-mes { grid-template-columns: minmax(0, 1fr); gap: 16px; }
