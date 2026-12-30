@@ -4,7 +4,7 @@ import { ESTRENOS, FUENTES, HITOS, NOMINADAS, SIN_DIA, type TipoEstreno } from '
 import './CinePage.css';
 
 /* Guía de cine Bruuk: micrositio en cine.bruuk.space (y /cine para probar).
-   El poster de cada película es el link fijo de src/data/cine.ts; sin link, uno tipográfico. */
+   El poster de cada película está en public/img/cine; si falta, sale uno tipográfico. */
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -158,6 +158,7 @@ export default function CinePage() {
               </span>
             ))}
           </p>
+          <p>Posters: propiedad de sus estudios y distribuidoras. Imágenes vía Wikipedia.</p>
         </div>
       </footer>
     </div>
