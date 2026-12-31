@@ -11,3 +11,9 @@ if (IS_APP_MODE) document.documentElement.classList.add('is-app-mode');
 // Interfaz de app (menú inferior, encabezados sin "REGRESAR") en todos lados: app instalada y navegador.
 // IS_APP_MODE sigue siendo sólo la app instalada (login obligatorio, sin landing ni guía de instalar).
 export const MENU_APP = true;
+
+// Micrositios en subdominio propio: sin menú inferior ni guía de instalar.
+const HOST = typeof window === 'undefined' ? '' : window.location.hostname.toLowerCase();
+export const ES_MICROSITIO_MUSEOS = HOST === 'museos.bruuk.space';
+export const ES_MICROSITIO_CINE = HOST === 'cine.bruuk.space';
+export const esMicrositio = () => ES_MICROSITIO_MUSEOS || ES_MICROSITIO_CINE;

@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, Download, EllipsisVertical, Film, Globe, Plus, Share, SquarePlus, X } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { CuentaRegresiva } from '../recap/CuentaRegresiva';
-import { isStandalone } from '../lib/appMode';
+import { ArrowRight, Download, EllipsisVertical, Globe, Plus, Share, SquarePlus, X } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { esMicrositio, isStandalone } from '../lib/appMode';
 import './InstallAppPrompt.css';
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
@@ -12,8 +11,7 @@ const DISMISS_KEY = 'bruuk-install-dismissed';
 const DISMISS_DAYS = 30;
 // Sólo en las portadas: en feeds y formularios estorbaría a las acciones de abajo.
 const PROMPT_ROUTES = new Set(['/', '/guadalajara']);
-// El recap se abre directo (llegan desde Reels/TikTok a hacer su video): sin guía encima.
-const SIN_GUIA = new Set(['/auth/action', '/recap', '/momentos']);
+const SIN_GUIA = new Set(['/auth/action', '/cine']);
 
 const isIos = () => {
   const ua = navigator.userAgent;
@@ -27,7 +25,7 @@ const isIosSafari = () => isIos() && !/crios|fxios|edgios/i.test(navigator.userA
 const isInAppBrowser = () => /instagram|fban|fbav|tiktok|musical_ly|bytedance/i.test(navigator.userAgent);
 
 // La guía completa es para teléfonos; en computadora la web se queda como siempre.
-const isPhone = () => (isIos() || /android/i.test(navigator.userAgent)) && window.location.hostname !== 'museos.bruuk.space';
+const isPhone = () => (isIos() || /android/i.test(navigator.userAgent)) && !esMicrositio();
 
 const wasDismissed = (key: string) => {
   try {
@@ -61,7 +59,6 @@ const STEPS: Record<Platform, { icon: typeof Share; text: ReactNode }[]> = {
 
 export function InstallAppPrompt() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [showIosHelp, setShowIosHelp] = useState(false);
   const [hidden, setHidden] = useState(() => isStandalone() || wasDismissed(DISMISS_KEY));
@@ -171,14 +168,6 @@ export function InstallAppPrompt() {
                 <Download size={18} aria-hidden="true" /> INSTALAR BRUUK
               </button>
             )}
-            <button type="button" className="install-guide-recap" onClick={() => { closeGuide(); navigate('/recap'); }}>
-              <Film size={20} aria-hidden="true" />
-              <span>
-                <small>RECAP 2026 · SE ACABA EN <CuentaRegresiva variante="linea" /></small>
-                HAZ TU VIDEO DEL AÑO
-              </span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
             <button type="button" className="install-guide-web" onClick={closeGuide}>
               <Globe size={18} aria-hidden="true" /> SITIO WEB <ArrowRight size={16} aria-hidden="true" />
             </button>

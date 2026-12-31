@@ -130,13 +130,21 @@
       "type": "website",
       "lastmod": "2026-10-19"
     },
-    "/guadalajara/eventos": {
-      "title": "Eventos y clubes en Guadalajara · Club de cine | Bruuk",
-      "description": "Clubes y encuentros en persona en Guadalajara. Inscríbete al club de cine de Bruuk: una película al mes y plática después.",
+    "/guadalajara/clubes": {
+      "title": "Clubes en Guadalajara · Club de cine | Bruuk",
+      "description": "Clubes en persona en Guadalajara. Inscríbete al club de cine de Bruuk: una película al mes y plática después.",
       "image": "/og-bruuk.jpg",
-      "imageAlt": "Eventos y clubes de Bruuk en Guadalajara",
+      "imageAlt": "Clubes de Bruuk en Guadalajara",
       "type": "website",
-      "lastmod": "2026-12-18"
+      "lastmod": "2026-12-31"
+    },
+    "/guadalajara/eventos": {
+      "title": "Eventos en Guadalajara · Próximamente | Bruuk",
+      "description": "Los primeros encuentros en persona de Bruuk en Guadalajara llegan pronto. Deja tu correo y te avisamos cuando haya fecha.",
+      "image": "/og-bruuk.jpg",
+      "imageAlt": "Eventos de Bruuk en Guadalajara",
+      "type": "website",
+      "lastmod": "2026-12-31"
     },
     "/negocios": {
       "title": "Reseña honesta para tu negocio | Bruuk",
@@ -146,23 +154,6 @@
       "type": "website",
       "noindex": true
     },
-    "/momentos": {
-      "title": "Tu 2026 en fotos · Momentos | Bruuk",
-      "description": "Haz el video del trend \"my 2026 in pictures\" con tus fotos del año. Se arma en tu teléfono: tus fotos no se suben a ningún lado.",
-      "image": "/og-bruuk.jpg",
-      "imageAlt": "Recap 2026 de Bruuk",
-      "canonical": "/recap",
-      "type": "website",
-      "noindex": true
-    },
-    "/recap": {
-      "title": "Tu 2026 en fotos · Recap gratis | Bruuk",
-      "description": "Haz el video del trend \"my 2026 in pictures\" con tus fotos del año. Se arma en tu teléfono: tus fotos no se suben a ningún lado.",
-      "image": "/og-bruuk.jpg",
-      "imageAlt": "Recap 2026 de Bruuk",
-      "type": "website",
-      "lastmod": "2026-12-09"
-    },
     "/guadalajara/clubes/cine": {
       "title": "Club de cine en Guadalajara · Inscríbete | Bruuk",
       "description": "Vemos una película juntos y platicamos después. Inscríbete gratis al club de cine de Bruuk en Guadalajara.",
@@ -170,6 +161,15 @@
       "imageAlt": "Club de cine de Bruuk en Guadalajara",
       "type": "website",
       "lastmod": "2026-12-18"
+    },
+    "/cine": {
+      "title": "Qué ver en el cine · Guía Bruuk",
+      "description": "Estrenos de cine en México hasta marzo de 2027 y las nominadas que ya puedes ver. Escoge una y lleva a alguien.",
+      "image": "/og-bruuk.jpg",
+      "imageAlt": "Guía de cine de Bruuk",
+      "type": "website",
+      "noindex": true,
+      "lastmod": "2026-12-27"
     }
   }
 }

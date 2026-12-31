@@ -30,7 +30,7 @@ export default function ClubPage() {
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
 
-  if (!club) return <Navigate to="/guadalajara/eventos" replace />;
+  if (!club) return <Navigate to="/guadalajara/clubes" replace />;
 
   const cambiar = (campo: keyof Campos) => (event: { target: { value: string } }) => setCampos((actual) => ({ ...actual, [campo]: event.target.value }));
 
@@ -85,8 +85,8 @@ export default function ClubPage() {
     <div className="club-page" style={{ '--club-acento': club.acento } as CSSProperties}>
       <header className="club-nav">
         <Link to="/" aria-label="Ir al inicio"><BruukLogo width={92} /></Link>
-        <span className="club-nav-titulo">/ EVENTOS Y CLUBES</span>
-        <Link to="/guadalajara/eventos" className="club-back"><ArrowLeft size={16} aria-hidden="true" /> CLUBES</Link>
+        <span className="club-nav-titulo">/ CLUBES</span>
+        <Link to="/guadalajara/clubes" className="club-back"><ArrowLeft size={16} aria-hidden="true" /> CLUBES</Link>
       </header>
 
       <main className="club-main">
@@ -114,7 +114,7 @@ export default function ClubPage() {
             {estado.folio && <strong className="club-folio">{estado.folio}</strong>}
             <button type="button" className="club-boton" onClick={invitar}><Send size={18} aria-hidden="true" /> INVITA A ALGUIEN</button>
             {aviso && <p className="club-aviso">{aviso}</p>}
-            <Link to="/guadalajara/eventos" className="club-link">Ver más clubes y eventos <ArrowRight size={15} aria-hidden="true" /></Link>
+            <Link to="/guadalajara/clubes" className="club-link">Ver más clubes <ArrowRight size={15} aria-hidden="true" /></Link>
           </section>
         ) : (
           <>

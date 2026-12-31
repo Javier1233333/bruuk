@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, Compass, Dices, Film, Lock, Radio, Route, Store, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Compass, Dices, Lock, Radio, Route, Store, type LucideIcon } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AsciiDiscoveryBackground } from '../components/AsciiDiscoveryBackground';
 import { CityNav } from '../components/CityNav';
@@ -6,7 +6,6 @@ import { CURATED_ROUTES } from '../data/curatedRoutes';
 import { useSpots } from '../lib/useSpots';
 import { useRackPlaces } from '../rack/useRackPlaces';
 import { IS_APP_MODE } from '../lib/appMode';
-import { CuentaRegresiva } from '../recap/CuentaRegresiva';
 import './CityHomePage.css';
 
 type Section = {
@@ -36,7 +35,7 @@ export default function CityHomePage() {
     { to: '/guadalajara/rutas', title: 'Rutas listas', copy: 'Planes ya armados para salir hoy.', icon: Route, meta: `${CURATED_ROUTES.length} rutas`, open: true },
     { to: '/guadalajara/senales', title: 'Planes y rutas', copy: 'Lo que está por pasar en la ciudad.', icon: Radio },
     { to: '/guadalajara/arma-tu-plan', title: 'Arma tu plan', copy: 'Gira la ruleta y sal hoy.', icon: Dices },
-    { to: '/guadalajara/eventos', title: 'Eventos y clubes', copy: 'Club de cine abierto. Conoce gente en persona.', icon: CalendarDays, open: true },
+    { to: '/guadalajara/clubes', title: 'Clubes', copy: 'Club de cine abierto. Conoce gente en persona.', icon: CalendarDays, open: true },
   ];
 
   return (
@@ -49,17 +48,6 @@ export default function CityHomePage() {
           <span>/ GUADALAJARA</span>
           <h1>¿Qué quieres descubrir hoy?</h1>
         </header>
-
-        {/* Temporada de recaps: el video se arma en el navegador, sin cuenta */}
-        <Link to="/recap" className="city-recap-banner">
-          <span className="city-recap-icon"><Film size={22} strokeWidth={2} aria-hidden="true" /></span>
-          <span className="city-recap-copy">
-            <em>RECAP 2026 · SE ACABA EN <CuentaRegresiva variante="linea" /></em>
-            <strong>Tu 2026 en fotos</strong>
-            <span>Haz el video del trend “my 2026 in pictures”. Tus fotos no salen de tu teléfono.</span>
-          </span>
-          <span className="city-recap-cta">HACER EL MÍO <ArrowUpRight size={18} aria-hidden="true" /></span>
-        </Link>
 
         <nav className="city-menu-grid" aria-label="Secciones de Bruuk">
           {sections.map(({ to, title, copy, icon: Icon, meta, free }) => {

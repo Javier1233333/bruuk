@@ -1,17 +1,15 @@
 import { useLayoutEffect } from 'react';
-import { Dices, Film, House, Plus, Ticket } from 'lucide-react';
+import { CalendarDays, Dices, House, Plus, Users } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IS_APP_MODE, MENU_APP } from '../lib/appMode';
-import { anoTerminado } from '../recap/cuenta';
+import { IS_APP_MODE, MENU_APP, esMicrositio } from '../lib/appMode';
 import './AppTabBar.css';
 
 const TABS = [
   { to: '/guadalajara/spots', label: 'Inicio', icon: House, match: (path: string) => path === '/guadalajara' || path === '/guadalajara/spots' || path === '/guadalajara/atardeceres' },
-  // Rack volvió a ser la tienda de Javi: su lugar en el menú ahora es Eventos y clubes.
-  { to: '/guadalajara/eventos', label: 'Clubes', icon: Ticket, match: (path: string) => path === '/guadalajara/eventos' || path.startsWith('/guadalajara/clubes/') },
+  { to: '/guadalajara/clubes', label: 'Clubes', icon: Users, match: (path: string) => path === '/guadalajara/clubes' || path.startsWith('/guadalajara/clubes/') },
   { to: '/guadalajara/arma-tu-plan', label: 'Plan', icon: Dices, match: (path: string) => path === '/guadalajara/arma-tu-plan' },
-  // Por ahora Momentos es el recap 2026 (el camino de recuerdos queda guardado sin ruta).
-  { to: '/momentos', label: 'Momentos', icon: Film, match: (path: string) => path === '/momentos' || path === '/recap' },
+  // Todavía sin fechas: la página dice "Próximamente".
+  { to: '/guadalajara/eventos', label: 'Eventos', icon: CalendarDays, match: (path: string) => path === '/guadalajara/eventos' },
 ];
 
 // Vibración corta al tocar el menú (Android; iOS la ignora).
@@ -25,10 +23,9 @@ const scrollToTop = () => {
 };
 
 // Pantallas sin menú: la landing de la web, el login y las páginas sueltas.
-const SIN_MENU = new Set(['/login', '/auth/action', '/privacidad', '/negocios']);
-const esMicrositioMuseos = window.location.hostname.toLowerCase() === 'museos.bruuk.space';
+const SIN_MENU = new Set(['/login', '/auth/action', '/privacidad', '/negocios', '/cine']);
 const llevaMenu = (pathname: string) =>
-  MENU_APP && !esMicrositioMuseos && !SIN_MENU.has(pathname) && !pathname.startsWith('/admin') && (IS_APP_MODE || pathname !== '/');
+  MENU_APP && !esMicrositio() && !SIN_MENU.has(pathname) && !pathname.startsWith('/admin') && (IS_APP_MODE || pathname !== '/');
 
 // Menú inferior, en la app instalada y en el navegador. El botón central es "Sube un spot".
 export function AppTabBar() {
@@ -42,8 +39,8 @@ export function AppTabBar() {
 
   if (!visible) return null;
 
-  const [inicio, clubes, plan, momentos] = TABS;
-  const renderTab = ({ to, label, icon: Icon, match }: (typeof TABS)[number], nuevo = false) => (
+  const [inicio, clubes, plan, eventos] = TABS;
+  const renderTab = ({ to, label, icon: Icon, match }: (typeof TABS)[number], pronto = false) => (
     <Link
       key={to}
       to={to}
@@ -59,7 +56,7 @@ export function AppTabBar() {
     >
       <Icon size={22} strokeWidth={2} aria-hidden="true" />
       <span>{label}</span>
-      {nuevo && <b className="app-tab-nuevo">RECAP</b>}
+      {pronto && <b className="app-tab-pronto">PRONTO</b>}
     </Link>
   );
 
@@ -72,7 +69,7 @@ export function AppTabBar() {
         <span>Spot</span>
       </NavLink>
       {renderTab(plan)}
-      {renderTab(momentos, !anoTerminado())}
+      {renderTab(eventos, true)}
     </nav>
   );
 }

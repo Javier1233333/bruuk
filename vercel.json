@@ -60,6 +60,10 @@
       "destination": "/guadalajara/eventos/index.html"
     },
     {
+      "source": "/guadalajara/clubes",
+      "destination": "/guadalajara/clubes/index.html"
+    },
+    {
       "source": "/guadalajara/clubes/cine",
       "destination": "/guadalajara/clubes/cine/index.html"
     },
@@ -68,12 +72,8 @@
       "destination": "/sube-un-spot/index.html"
     },
     {
-      "source": "/momentos",
-      "destination": "/momentos/index.html"
-    },
-    {
-      "source": "/recap",
-      "destination": "/recap/index.html"
+      "source": "/cine",
+      "destination": "/cine/index.html"
     },
     {
       "source": "/(.*)",
