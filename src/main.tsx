@@ -31,7 +31,7 @@ const PlanBuilderPage = lazy(() => import('./pages/PlanBuilderPage'))
 const RoutesPage = lazy(() => import('./pages/RoutesPage'))
 const EventsPage = lazy(() => import('./pages/EventsPage'))
 const ClubPage = lazy(() => import('./pages/ClubPage'))
-const RecapPage = lazy(() => import('./recap/RecapPage'))
+const ClubsPage = lazy(() => import('./pages/ClubsPage'))
 // Expande Bruuk queda fuera del bundle hasta configurar sus keys.
 const MuseumRoutePage = lazy(() =>
   import('./pages/MuseumRoutePage').then((module) => ({ default: module.MuseumRoutePage })),
@@ -86,16 +86,17 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/planes/:slug" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/para-lugares" element={<Navigate to="/guadalajara" replace />} />
           <Route path="/admin/eventos" element={<Navigate to="/guadalajara" replace />} />
-          {/* Pública: el video se arma en el navegador, las fotos no salen del teléfono.
-              Por ahora Momentos es el recap; el camino de recuerdos (src/momentos) queda sin ruta. */}
-          <Route path="/recap" element={<RecapPage />} />
-          <Route path="/momentos" element={<RecapPage />} />
+          {/* Recap y Momentos se quitaron de Bruuk (src/recap y src/momentos quedan sin ruta):
+              los links ya compartidos llevan al feed. */}
+          <Route path="/recap" element={<Navigate to="/guadalajara/spots" replace />} />
+          <Route path="/momentos" element={<Navigate to="/guadalajara/spots" replace />} />
           <Route path="/:city/spots" element={<OceanLanding />} />
           {/* Rack vuelve a ser la tienda de Javi (repo aparte): sus lugares viven en el feed, filtro Vintage.
               src/rack/RackPlaces.tsx se queda en el código sin ruta. */}
           <Route path="/:city/rack" element={<Navigate to="/guadalajara/spots?cat=vintage" replace />} />
           {/* Públicas: el club de cine se comparte en videos y el registro no pide cuenta */}
           <Route path="/:city/eventos" element={<EventsPage />} />
+          <Route path="/:city/clubes" element={<ClubsPage />} />
           <Route path="/:city/clubes/:slug" element={<ClubPage />} />
           {/* Pública: los planes compartidos por WhatsApp abren sin pedir cuenta */}
           <Route path="/:city/rutas" element={<RoutesPage />} />

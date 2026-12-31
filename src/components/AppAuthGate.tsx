@@ -4,8 +4,8 @@ import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { AppSessionContext } from '../lib/appSession';
 import { AppRouteFallback } from './AppRouteFallback';
 
-// Pantallas que se ven sin sesión dentro del modo app (el recap no pide cuenta, igual que en la web)
-const PUBLIC_PATHS = new Set(['/login', '/auth/action', '/privacidad', '/recap', '/momentos', '/guadalajara/eventos']);
+// Pantallas que se ven sin sesión dentro del modo app (igual que en la web)
+const PUBLIC_PATHS = new Set(['/login', '/auth/action', '/privacidad', '/guadalajara/eventos']);
 // Los clubes (/guadalajara/clubes/cine…) también: su link se comparte en videos.
 const esPublica = (pathname: string) => PUBLIC_PATHS.has(pathname) || pathname.startsWith('/guadalajara/clubes/');
 
